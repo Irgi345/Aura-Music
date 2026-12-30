@@ -1,12 +1,12 @@
-/* service-worker.js — Aura Music PWA Service Worker (v5) */
+/* service-worker.js — Aura Music PWA Service Worker (v6) */
 
-const SW_VERSION = '5.0.0';
+const SW_VERSION = '6.0.0';
 const CACHE_PREFIX = 'aura-music-';
-const CACHE_NAME = `${CACHE_PREFIX}v5`;
+const CACHE_NAME = `${CACHE_PREFIX}v6`;
 
 /**
- * Daftar precache.
- * Jika ada file yang tidak ada di server (404), hanya diabaikan (tidak menggagalkan install).
+ * Precache daftar aset.
+ * File yang 404 / content-type salah akan dilewati (tidak menggagalkan install).
  */
 const PRECACHE_URLS = [
   '/',
@@ -57,7 +57,7 @@ const PRECACHE_URLS = [
   '/provider/curated.js',
   '/provider/fallback.js',
 
-  // JS core + fitur (termasuk alias setting/settings & keyboard/shortcuts)
+  // JS core + fitur
   '/js/main.js',
   '/js/app.js',
   '/js/config.js',
@@ -71,6 +71,7 @@ const PRECACHE_URLS = [
   '/js/utils.js',
   '/js/dom.js',
   '/js/audio.js',
+  '/js/audio-engine.js',
   '/js/player.js',
   '/js/queue.js',
   '/js/mediasession.js',
@@ -82,7 +83,6 @@ const PRECACHE_URLS = [
   '/js/koleksi.js',
   '/js/profile.js',
   '/js/setting.js',
-  '/js/settings.js',
   '/js/fullscreen.js',
   '/js/toast.js',
   '/js/lyrics.js'
@@ -92,117 +92,167 @@ const PRECACHE_URLS = [
 /* Helper                                                                     */
 /* -------------------------------------------------------------------------- */
 
-function isCacheableResponse(response) {
+function toUrl(input) {
+  try {
+    if (input instanceof Request) return new URL(input.url);
+    return new URL(String(input), self.location.origin);
+  } catch (_err) {
+    return null;
+  }
+}
+
+function toRequest(input) {
+  if (input instanceof Request) return input;
+  const url = toUrl(input);
+  if (!url) return null;
+  return new Request(url.href, {
+    method: 'GET',
+    credentials: 'same-origin',
+    cache: 'reload'
+  });
+}
+
+function expectedKind(request) {
+  if (!request) return 'other';
+  const url = toUrl(request);
+  const path = (url?.pathname || '').toLowerCase();
+  const dest = request.destination || '';
+
+  if (
+    request.mode === 'navigate' ||
+    path === '/' ||
+    path === '/index.html' ||
+    path.endsWith('.html') ||
+    dest === 'document'
+  ) {
+    return 'html';
+  }
+  if (dest === 'script' || path.endsWith('.js') || path.endsWith('.mjs')) {
+    return 'js';
+  }
+  if (dest === 'style' || path.endsWith('.css')) {
+    return 'css';
+  }
+  if (
+    dest === 'manifest' ||
+    path.endsWith('.json') ||
+    path.endsWith('.webmanifest')
+  ) {
+    return 'json';
+  }
+  if (
+    dest === 'image' ||
+    /\.(svg|png|jpe?g|webp|gif|ico|bmp|avif)$/.test(path)
+  ) {
+    return 'image';
+  }
+  if (
+    dest === 'font' ||
+    /\.(woff2?|ttf|otf|eot)$/.test(path)
+  ) {
+    return 'font';
+  }
+  if (path.endsWith('.txt') || path.endsWith('.xml')) {
+    return 'text';
+  }
+  return 'other';
+}
+
+function validateContentType(request, response) {
+  if (!response) return false;
+  const ct = (response.headers.get('content-type') || '').toLowerCase();
+  const kind = expectedKind(request);
+
+  switch (kind) {
+    case 'html':
+      return ct.includes('text/html');
+    case 'js':
+      return (
+        ct.includes('javascript') ||
+        ct.includes('ecmascript') ||
+        ct.includes('text/plain')
+      );
+    case 'css':
+      return ct.includes('text/css');
+    case 'json':
+      return ct.includes('json') || ct.includes('manifest+json');
+    case 'image':
+      return (
+        ct.startsWith('image/') ||
+        ct.includes('svg') ||
+        ct.includes('icon')
+      );
+    case 'font':
+      return (
+        ct.startsWith('font/') ||
+        ct.includes('woff') ||
+        ct.includes('opentype') ||
+        ct.includes('truetype')
+      );
+    case 'text':
+      return ct.includes('text/plain') || ct.includes('xml');
+    default:
+      // Jangan pernah menganggap HTML sebagai aset non-HTML
+      return !ct.includes('text/html');
+  }
+}
+
+function isCacheableResponse(response, request) {
   return Boolean(
     response &&
       response.status === 200 &&
-      response.type === 'basic' &&
-      !response.redirected
+      (response.type === 'basic' || response.type === 'default') &&
+      !response.redirected &&
+      validateContentType(request, response)
   );
 }
 
-/**
- * Cegah response HTML tersimpan untuk request aset non-HTML
- * (mis. rewrite Vercel yang keliru mengembalikan index.html untuk .js).
- */
-function hasValidContentType(request, response) {
-  const contentType = (response.headers.get('content-type') || '').toLowerCase();
-  const url = new URL(request.url);
-  const path = url.pathname.toLowerCase();
-
-  const expectsHtml =
-    request.mode === 'navigate' ||
-    path.endsWith('.html') ||
-    path === '/' ||
-    path === '/index.html';
-
-  if (expectsHtml) {
-    return contentType.includes('text/html');
+async function fetchWithTimeout(input, init = {}, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, {
+      ...init,
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
   }
-
-  if (path.endsWith('.js') || request.destination === 'script') {
-    return (
-      contentType.includes('javascript') ||
-      contentType.includes('ecmascript') ||
-      contentType.includes('text/plain')
-    );
-  }
-
-  if (path.endsWith('.css') || request.destination === 'style') {
-    return contentType.includes('text/css');
-  }
-
-  if (path.endsWith('.json') || request.destination === 'manifest') {
-    return (
-      contentType.includes('application/json') ||
-      contentType.includes('application/manifest+json')
-    );
-  }
-
-  if (path.endsWith('.svg') || request.destination === 'image') {
-    return (
-      contentType.startsWith('image/') ||
-      contentType.includes('svg') ||
-      contentType.includes('icon')
-    );
-  }
-
-  return true;
 }
 
-async function safeCachePut(cache, requestOrUrl, response) {
+async function safeCachePut(cache, input, response) {
   try {
-    if (!isCacheableResponse(response)) return;
-    if (!hasValidContentType(
-      typeof requestOrUrl === 'string'
-        ? new Request(requestOrUrl)
-        : requestOrUrl,
-      response
-    )) {
-      console.warn('[SW] Tolak cache (content-type tidak cocok):', requestOrUrl);
-      return;
+    const req = toRequest(input);
+    if (!req) return false;
+    if (!isCacheableResponse(response, req)) {
+      console.warn(
+        '[SW] Tolak cache:',
+        req.url,
+        'status=',
+        response?.status,
+        'ct=',
+        response?.headers?.get?.('content-type')
+      );
+      return false;
     }
-    await cache.put(requestOrUrl, response.clone());
+    await cache.put(req, response.clone());
+    return true;
   } catch (err) {
-    console.warn('[SW] Gagal cache:', requestOrUrl, err?.message || err);
+    console.warn('[SW] safeCachePut gagal:', err?.message || err);
+    return false;
   }
 }
 
-async function precacheAll() {
-  const cache = await caches.open(CACHE_NAME);
-
-  await Promise.allSettled(
-    PRECACHE_URLS.map(async (url) => {
-      try {
-        const req = new Request(url, { cache: 'reload' });
-        const res = await fetch(req);
-        if (!isCacheableResponse(res)) {
-          console.warn(`[SW] Skip precache (status ${res?.status}): ${url}`);
-          return;
-        }
-        if (!hasValidContentType(req, res)) {
-          console.warn(`[SW] Skip precache (content-type): ${url}`);
-          return;
-        }
-        await cache.put(url, res.clone());
-      } catch (err) {
-        console.warn(`[SW] Gagal precache: ${url}`, err?.message || err);
-      }
-    })
-  );
-
-  // Pastikan /index.html selalu ada sebagai fallback navigasi bila root berhasil
+async function matchCache(cache, request) {
   try {
-    const rootCached = await cache.match('/index.html');
-    if (!rootCached) {
-      const rootRes = await cache.match('/');
-      if (rootRes) {
-        await cache.put('/index.html', rootRes.clone());
-      }
-    }
+    const exact = await cache.match(request);
+    if (exact) return exact;
+    const ignoreSearch = await cache.match(request, { ignoreSearch: true });
+    if (ignoreSearch) return ignoreSearch;
   } catch (_err) {
     // ignore
   }
+  return undefined;
 }
 
 function offlineFallbackResponse() {
@@ -241,6 +291,113 @@ function offlineFallbackResponse() {
   });
 }
 
+function errorResponseFor(request, status = 503) {
+  const kind = expectedKind(request);
+  if (kind === 'js') {
+    return new Response('/* Aura SW: asset JS tidak tersedia */', {
+      status,
+      headers: {
+        'Content-Type': 'application/javascript; charset=utf-8',
+        'Cache-Control': 'no-store'
+      }
+    });
+  }
+  if (kind === 'css') {
+    return new Response('/* Aura SW: asset CSS tidak tersedia */', {
+      status,
+      headers: {
+        'Content-Type': 'text/css; charset=utf-8',
+        'Cache-Control': 'no-store'
+      }
+    });
+  }
+  if (kind === 'json') {
+    return new Response('{}', {
+      status,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      }
+    });
+  }
+  if (kind === 'html') {
+    return offlineFallbackResponse();
+  }
+  return new Response('Offline', {
+    status,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Precache                                                                   */
+/* -------------------------------------------------------------------------- */
+
+async function precacheAll() {
+  const cache = await caches.open(CACHE_NAME);
+  const uniqueUrls = Array.from(new Set(PRECACHE_URLS));
+
+  await Promise.allSettled(
+    uniqueUrls.map(async (path) => {
+      const url = toUrl(path);
+      if (!url) return;
+
+      const req = new Request(url.href, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'reload'
+      });
+
+      try {
+        const res = await fetchWithTimeout(
+          req,
+          { cache: 'reload', credentials: 'same-origin' },
+          10000
+        );
+
+        if (!isCacheableResponse(res, req)) {
+          console.warn(
+            `[SW] Skip precache ${path} (status=${res?.status}, ct=${res?.headers.get('content-type')})`
+          );
+          return;
+        }
+
+        await cache.put(req, res.clone());
+      } catch (err) {
+        console.warn(`[SW] Gagal precache ${path}:`, err?.message || err);
+      }
+    })
+  );
+
+  // Pastikan /index.html selalu ada sebagai fallback navigasi
+  try {
+    const hasIndex = await cache.match('/index.html');
+    if (!hasIndex) {
+      const idxUrl = toUrl('/index.html');
+      if (idxUrl) {
+        const req = new Request(idxUrl.href, {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'reload'
+        });
+        const res = await fetchWithTimeout(
+          req,
+          { cache: 'reload', credentials: 'same-origin' },
+          10000
+        );
+        if (isCacheableResponse(res, req)) {
+          await cache.put(req, res.clone());
+        }
+      }
+    }
+  } catch (_err) {
+    // ignore
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Lifecycle                                                                  */
 /* -------------------------------------------------------------------------- */
@@ -256,6 +413,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
+      // Hapus SEMUA cache lama (v1–v5 dan lainnya)
       const keys = await caches.keys();
       await Promise.all(
         keys
@@ -265,7 +423,25 @@ self.addEventListener('activate', (event) => {
             return caches.delete(key);
           })
       );
+
       await self.clients.claim();
+
+      // Beri tahu client yang terbuka agar bisa reload/update UI
+      try {
+        const clients = await self.clients.matchAll({
+          type: 'window',
+          includeUncontrolled: true
+        });
+        for (const client of clients) {
+          client.postMessage({
+            type: 'SW_ACTIVATED',
+            version: SW_VERSION,
+            cache: CACHE_NAME
+          });
+        }
+      } catch (_err) {
+        // ignore
+      }
     })()
   );
 });
@@ -277,47 +453,57 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
-  // Hanya GET
-  if (request.method !== 'GET') return;
+  if (!request || request.method !== 'GET') return;
 
-  let url;
-  try {
-    url = new URL(request.url);
-  } catch (_err) {
-    return;
-  }
+  const url = toUrl(request);
+  if (!url) return;
 
-  // Hanya http/https
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
   // Jangan intersep service worker itu sendiri
   if (url.pathname === '/service-worker.js') return;
 
-  // Jangan cache audio streaming / Range request
+  // Jangan intersep audio/video streaming & Range request
   if (request.headers.has('range')) return;
+  if (request.destination === 'audio' || request.destination === 'video') return;
 
-  // Jangan intersep API eksternal/internal yang dinamis
+  // Jangan intersep API dinamis
   if (url.pathname.startsWith('/api/')) return;
 
   const sameOrigin = url.origin === self.location.origin;
 
-  // Cross-origin (Google Fonts, Lucide CDN, audio API, dll): biarkan browser handle
+  // Cross-origin (Google Fonts, Lucide CDN, provider audio): biarkan browser
   if (!sameOrigin) return;
 
-  /* ----------------------- Navigasi (HTML halaman) ---------------------- */
+  /* ----------------------- Navigasi HTML ----------------------- */
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
+        const cache = await caches.open(CACHE_NAME);
         try {
-          const networkRes = await fetch(request, { cache: 'no-cache' });
+          const networkRes = await fetchWithTimeout(
+            request,
+            { cache: 'no-store', credentials: 'same-origin' },
+            12000
+          );
 
-          if (isCacheableResponse(networkRes) && hasValidContentType(request, networkRes)) {
-            const cache = await caches.open(CACHE_NAME);
+          if (
+            networkRes &&
+            networkRes.ok &&
+            validateContentType(request, networkRes)
+          ) {
             await safeCachePut(cache, '/index.html', networkRes);
+            return networkRes;
           }
-          return networkRes;
+
+          const cached =
+            (await cache.match('/index.html')) ||
+            (await cache.match('/'));
+          if (cached) return cached;
+
+          if (networkRes && !networkRes.ok) return networkRes;
+          return offlineFallbackResponse();
         } catch (_err) {
-          const cache = await caches.open(CACHE_NAME);
           const cached =
             (await cache.match('/index.html')) ||
             (await cache.match('/'));
@@ -328,84 +514,110 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* ------------------- Aset statis same-origin -------------------------- */
+  /* ----------------------- Aset kode & shell ----------------------- */
   const path = url.pathname.toLowerCase();
+  const kind = expectedKind(request);
+
   const isCodeOrShell =
+    kind === 'js' ||
+    kind === 'css' ||
+    kind === 'html' ||
     path.startsWith('/js/') ||
     path.startsWith('/styles/') ||
     path.startsWith('/html/') ||
     path.startsWith('/provider/') ||
-    path.endsWith('.js') ||
-    path.endsWith('.css') ||
-    path.endsWith('.html') ||
     request.destination === 'script' ||
     request.destination === 'style';
 
-  // Kode & shell: Network-First (hindari mismatch modul / stale cache)
   if (isCodeOrShell) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
 
         try {
-          const networkRes = await fetch(request, { cache: 'no-cache' });
+          const networkRes = await fetchWithTimeout(
+            request,
+            { cache: 'no-store', credentials: 'same-origin' },
+            12000
+          );
 
-          if (isCacheableResponse(networkRes) && hasValidContentType(request, networkRes)) {
+          // 1) Network valid & content-type cocok -> cache & return
+          if (isCacheableResponse(networkRes, request)) {
             await safeCachePut(cache, request, networkRes);
-          }
-          // Jika network merespons 404/non-ok, kembalikan apa adanya agar error terlihat,
-          // tetapi jika ada cache valid dan network error jaringan, fallback dilakukan di catch.
-          if (networkRes && networkRes.ok) {
             return networkRes;
           }
 
-          const cachedFallback = await cache.match(request);
-          return cachedFallback || networkRes;
-        } catch (_err) {
-          const cached = await cache.match(request);
+          // 2) Network tidak valid -> coba cache valid
+          const cached = await matchCache(cache, request);
           if (cached) return cached;
 
-          if (request.destination === 'script') {
-            return new Response('/* offline: script tidak tersedia */', {
-              status: 503,
-              headers: { 'Content-Type': 'application/javascript; charset=utf-8' }
-            });
+          // 3) 404/410 asli: kembalikan apa adanya agar error terlihat
+          if (
+            networkRes &&
+            (networkRes.status === 404 || networkRes.status === 410)
+          ) {
+            return networkRes;
           }
-          if (request.destination === 'style') {
-            return new Response('/* offline: style tidak tersedia */', {
-              status: 503,
-              headers: { 'Content-Type': 'text/css; charset=utf-8' }
-            });
+
+          // 4) 200 OK tetapi content-type salah (mis. HTML untuk .js)
+          if (networkRes && networkRes.ok) {
+            console.warn(
+              '[SW] Tolak response MIME mismatch untuk',
+              url.pathname,
+              networkRes.headers.get('content-type')
+            );
+            return errorResponseFor(request, 404);
           }
-          return new Response('Offline', { status: 503 });
+
+          // 5) Status lain (5xx dll)
+          return errorResponseFor(request, networkRes?.status || 503);
+        } catch (_err) {
+          const cached = await matchCache(cache, request);
+          if (cached) return cached;
+          return errorResponseFor(request, 503);
         }
       })()
     );
     return;
   }
 
-  // Aset gambar/ikon/manifest/robots: Cache-First + revalidate background
+  /* ----------------------- Aset gambar/font/manifest ----------------------- */
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
+      const cached = await matchCache(cache, request);
 
-      const networkPromise = fetch(request)
+      const networkPromise = fetchWithTimeout(
+        request,
+        { cache: 'no-cache', credentials: 'same-origin' },
+        12000
+      )
         .then(async (networkRes) => {
-          if (isCacheableResponse(networkRes) && hasValidContentType(request, networkRes)) {
+          if (isCacheableResponse(networkRes, request)) {
             await safeCachePut(cache, request, networkRes);
           }
           return networkRes;
         })
         .catch(() => null);
 
-      return cached || (await networkPromise) || new Response('Offline', { status: 503 });
+      if (cached) return cached;
+
+      const networkRes = await networkPromise;
+      if (
+        networkRes &&
+        networkRes.ok &&
+        validateContentType(request, networkRes)
+      ) {
+        return networkRes;
+      }
+
+      return errorResponseFor(request, networkRes?.status || 503);
     })()
   );
 });
 
 /* -------------------------------------------------------------------------- */
-/* Message API (untuk debug / update manual dari halaman)                     */
+/* Message API                                                                */
 /* -------------------------------------------------------------------------- */
 
 self.addEventListener('message', (event) => {
@@ -417,16 +629,34 @@ self.addEventListener('message', (event) => {
   }
 
   if (data.type === 'GET_VERSION') {
-    event.source?.postMessage?.({ type: 'SW_VERSION', version: SW_VERSION });
+    event.source?.postMessage?.({
+      type: 'SW_VERSION',
+      version: SW_VERSION,
+      cache: CACHE_NAME
+    });
     return;
   }
 
   if (data.type === 'CLEAR_CACHES') {
     event.waitUntil(
-      caches.keys()
+      caches
+        .keys()
         .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
         .then(() => {
           event.source?.postMessage?.({ type: 'CACHES_CLEARED' });
+        })
+    );
+    return;
+  }
+
+  if (data.type === 'UNREGISTER') {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .then(() => self.registration.unregister())
+        .then(() => {
+          event.source?.postMessage?.({ type: 'UNREGISTERED' });
         })
     );
   }
