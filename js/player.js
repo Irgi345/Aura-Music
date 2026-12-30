@@ -1,21 +1,396 @@
 // js/player.js
-import {
-  getState,
-  setState
-} from './state.js';
+import * as stateMod from './state.js';
+import * as utilsMod from './utils.js';
 import { audioEngine } from './audio-engine.js';
-import * as queue from './queue.js';
-import * as lyrics from './lyrics.js';
-import { showToast } from './toast.js';
-import {
-  qs,
-  qsa,
-  clamp,
-  formatTime,
-  isMobile,
-  getFallbackArtwork,
-  attachImageFallback
-} from './utils.js';
+
+/* -------------------------------------------------------------------------- */
+/* Fallback helper agar tidak gagal bila named export utils berbeda           */
+/* -------------------------------------------------------------------------- */
+
+function getState() {
+  try {
+    return (typeof stateMod.getState === 'function' && stateMod.getState()) || {};
+  } catch (_err) {
+    return {};
+  }
+}
+
+function setState(patch) {
+  try {
+    if (typeof stateMod.setState === 'function') {
+      stateMod.setState(patch || {});
+    }
+  } catch (err) {
+    console.warn('[player] setState error:', err);
+  }
+}
+
+function qs(selector, root) {
+  if (typeof utilsMod.qs === 'function') {
+    try {
+      const el = utilsMod.qs(selector, root);
+      if (el) return el;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  const scope = root || (typeof document !== 'undefined' ? document : null);
+  if (!scope || typeof scope.querySelector !== 'function') return null;
+  try {
+    return scope.querySelector(selector);
+  } catch (_err) {
+    return null;
+  }
+}
+
+function qsa(selector, root) {
+  if (typeof utilsMod.qsa === 'function') {
+    try {
+      const list = utilsMod.qsa(selector, root);
+      if (list) return Array.from(list);
+    } catch (_err) {
+      // fallback
+    }
+  }
+  const scope = root || (typeof document !== 'undefined' ? document : null);
+  if (!scope || typeof scope.querySelectorAll !== 'function') return [];
+  try {
+    return Array.from(scope.querySelectorAll(selector));
+  } catch (_err) {
+    return [];
+  }
+}
+
+function clamp(value, min = 0, max = 1) {
+  if (typeof utilsMod.clamp === 'function') {
+    try {
+      return utilsMod.clamp(value, min, max);
+    } catch (_err) {
+      // fallback
+    }
+  }
+  const num = Number(value);
+  if (!Number.isFinite(num)) return min;
+  return Math.min(max, Math.max(min, num));
+}
+
+function formatTime(sec) {
+  if (typeof utilsMod.formatTime === 'function') {
+    try {
+      const out = utilsMod.formatTime(sec);
+      if (typeof out === 'string') return out;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  const total = Math.max(0, Math.floor(Number(sec) || 0));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+function isMobile() {
+  if (typeof utilsMod.isMobile === 'function') {
+    try {
+      return Boolean(utilsMod.isMobile());
+    } catch (_err) {
+      // fallback
+    }
+  }
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia?.('(max-width: 768px)')?.matches || false;
+}
+
+function getFallbackArtwork() {
+  if (typeof utilsMod.getFallbackArtwork === 'function') {
+    try {
+      const art = utilsMod.getFallbackArtwork();
+      if (art) return art;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  if (typeof window !== 'undefined' && window.__AURA_FALLBACK_ART__) {
+    return window.__AURA_FALLBACK_ART__;
+  }
+  return (
+    'data:image/svg+xml;charset=UTF-8,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+        <rect width="300" height="300" fill="#111114"/>
+        <circle cx="150" cy="150" r="64" fill="#18181B" stroke="#3F3F46" stroke-width="4"/>
+        <path d="M135 118v64l48-32z" fill="#FAFAFA"/>
+      </svg>`
+    )
+  );
+}
+
+function attachImageFallback(img) {
+  if (!img) return;
+  const apply = () => {
+    if (typeof utilsMod.attachImageFallback === 'function') {
+      try {
+        utilsMod.attachImageFallback(img);
+        return;
+      } catch (_err) {
+        // fallback manual
+      }
+    }
+    img.onerror = function onImgError() {
+      this.onerror = null;
+      this.src = getFallbackArtwork();
+    };
+  };
+  apply();
+}
+
+function escapeHTML(str) {
+  if (typeof utilsMod.escapeHTML === 'function') {
+    try {
+      return utilsMod.escapeHTML(str);
+    } catch (_err) {
+      // fallback
+    }
+  }
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* -------------------------------------------------------------------------- */
+/* Safe dynamic module loaders                                                */
+/* -------------------------------------------------------------------------- */
+
+async function safeImport(path) {
+  try {
+    return await import(path);
+  } catch (_err) {
+    return null;
+  }
+}
+
+const moduleCache = new Map();
+
+async function loadOptional(path) {
+  if (moduleCache.has(path)) return moduleCache.get(path);
+  const mod = await safeImport(path);
+  moduleCache.set(path, mod);
+  return mod;
+}
+
+async function showToastSafe(message, options = {}) {
+  const toastMod = await loadOptional('./toast.js');
+  if (toastMod && typeof toastMod.showToast === 'function') {
+    try {
+      toastMod.showToast(message, options);
+      return;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  if (typeof document === 'undefined') return;
+  let root = qs('#toast-root');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'toast-root';
+    root.className = 'toast-root';
+    document.body.appendChild(root);
+  }
+  const el = document.createElement('div');
+  el.className = `toast toast--${options.type || 'info'}`;
+  el.textContent = String(message || '');
+  el.style.cssText =
+    'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);' +
+    'background:#18181B;color:#FAFAFA;border:1px solid #3F3F46;' +
+    'padding:10px 14px;border-radius:10px;font-size:13px;z-index:9999;';
+  root.appendChild(el);
+  setTimeout(() => {
+    try {
+      el.remove();
+    } catch (_err) {
+      // ignore
+    }
+  }, 2600);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Internal Queue Fallback                                                    */
+/* -------------------------------------------------------------------------- */
+
+function computeNextIndex(manual = true) {
+  const state = getState();
+  const queue = Array.isArray(state.queue) ? state.queue : [];
+  if (queue.length === 0) return -1;
+
+  const current = Number(state.queueIndex) || 0;
+  const repeat = state.repeat || 'off';
+  const shuffle = Boolean(state.shuffle);
+
+  if (repeat === 'one' && !manual) return current;
+
+  if (shuffle) {
+    if (queue.length === 1) return 0;
+    let rand = current;
+    let guard = 0;
+    while (rand === current && guard < 10) {
+      rand = Math.floor(Math.random() * queue.length);
+      guard += 1;
+    }
+    return rand;
+  }
+
+  if (current + 1 < queue.length) return current + 1;
+  if (repeat === 'all') return 0;
+  return -1;
+}
+
+function computePrevIndex() {
+  const state = getState();
+  const queue = Array.isArray(state.queue) ? state.queue : [];
+  if (queue.length === 0) return 0;
+  const current = Number(state.queueIndex) || 0;
+  const repeat = state.repeat || 'off';
+  if (current - 1 >= 0) return current - 1;
+  if (repeat === 'all') return queue.length - 1;
+  return 0;
+}
+
+async function queueNextIndex(manual = true) {
+  const mod = await loadOptional('./queue.js');
+  if (mod && typeof mod.nextIndex === 'function') {
+    try {
+      const idx = mod.nextIndex(manual);
+      if (typeof idx === 'number') return idx;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  return computeNextIndex(manual);
+}
+
+async function queuePrevIndex() {
+  const mod = await loadOptional('./queue.js');
+  if (mod && typeof mod.prevIndex === 'function') {
+    try {
+      const idx = mod.prevIndex();
+      if (typeof idx === 'number') return idx;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  return computePrevIndex();
+}
+
+async function addToQueueSafe(track) {
+  if (!track) return;
+  const mod = await loadOptional('./queue.js');
+  if (mod && typeof mod.addToQueue === 'function') {
+    try {
+      mod.addToQueue(track);
+      return;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  const state = getState();
+  const queue = Array.isArray(state.queue) ? [...state.queue, track] : [track];
+  setState({ queue });
+}
+
+async function setQueueSafe(tracks, index = 0, options = {}) {
+  const mod = await loadOptional('./queue.js');
+  if (mod && typeof mod.setQueue === 'function') {
+    try {
+      mod.setQueue(tracks, index, options);
+      return;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  const list = Array.isArray(tracks) ? tracks : [];
+  setState({
+    queue: list,
+    queueIndex: index,
+    contextLabel: options?.contextLabel || getState().contextLabel || 'NOW PLAYING'
+  });
+}
+
+async function toggleShuffleSafe() {
+  const mod = await loadOptional('./queue.js');
+  if (mod && typeof mod.toggleShuffle === 'function') {
+    try {
+      mod.toggleShuffle();
+      return Boolean(getState().shuffle);
+    } catch (_err) {
+      // fallback
+    }
+  }
+  const state = getState();
+  const nextShuffle = !state.shuffle;
+  let nextQueue = Array.isArray(state.queue) ? [...state.queue] : [];
+  if (nextShuffle && nextQueue.length > 1) {
+    const currentTrack = nextQueue[state.queueIndex || 0];
+    for (let i = nextQueue.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [nextQueue[i], nextQueue[j]] = [nextQueue[j], nextQueue[i]];
+    }
+    const newIdx = currentTrack ? nextQueue.findIndex((t) => t.id === currentTrack.id) : 0;
+    setState({ shuffle: true, queue: nextQueue, queueIndex: Math.max(0, newIdx) });
+  } else {
+    setState({ shuffle: nextShuffle, queue: nextQueue });
+  }
+  return nextShuffle;
+}
+
+async function setAutoplaySimilarSafe(checked) {
+  const mod = await loadOptional('./queue.js');
+  if (mod && typeof mod.setAutoplaySimilar === 'function') {
+    try {
+      mod.setAutoplaySimilar(checked);
+      return;
+    } catch (_err) {
+      // fallback
+    }
+  }
+  setState({ autoplaySimilar: Boolean(checked) });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Lyrics Fallback                                                            */
+/* -------------------------------------------------------------------------- */
+
+async function refreshLyricsSafe(track, time = 0) {
+  const mod = await loadOptional('./lyrics.js');
+  if (mod && typeof mod.refreshLyricsDOM === 'function') {
+    try {
+      mod.refreshLyricsDOM(track, time);
+      return;
+    } catch (_err) {
+      // fallback
+    }
+  }
+}
+
+async function updateLyricsHighlightSafe(time = 0) {
+  const mod = await loadOptional('./lyrics.js');
+  if (mod && typeof mod.updateHighlight === 'function') {
+    try {
+      mod.updateHighlight(time);
+      return;
+    } catch (_err) {
+      // fallback
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Player state & helpers                                                     */
+/* -------------------------------------------------------------------------- */
 
 let progressTimer = null;
 let isScrubbing = false;
@@ -31,24 +406,17 @@ function ensureArtwork(img, track) {
   img.src = track.artwork || getFallbackArtwork();
 }
 
-async function safeImport(path) {
-  try {
-    return await import(path);
-  } catch (_err) {
-    return null;
-  }
-}
-
 export async function playTrack(track, options = {}) {
   if (!track) return;
   const { context = 'NOW PLAYING', index = null } = options;
   const state = getState();
+  const currentQueue = Array.isArray(state.queue) ? state.queue : [];
 
-  let queueIndex = state.queueIndex;
-  if (typeof index === 'number') {
+  let queueIndex = Number.isFinite(state.queueIndex) ? state.queueIndex : 0;
+  if (typeof index === 'number' && index >= 0) {
     queueIndex = index;
   } else {
-    const foundIdx = state.queue.findIndex((t) => t.id === track.id);
+    const foundIdx = currentQueue.findIndex((t) => t && t.id === track.id);
     if (foundIdx >= 0) queueIndex = foundIdx;
   }
 
@@ -62,28 +430,46 @@ export async function playTrack(track, options = {}) {
   });
 
   syncUI();
-  lyrics.refreshLyricsDOM(track, 0);
+  await refreshLyricsSafe(track, 0);
 
-  const libMod = await safeImport('./library.js');
+  const libMod = await loadOptional('./library.js');
   if (libMod && typeof libMod.pushHistory === 'function') {
-    libMod.pushHistory(track);
+    try {
+      libMod.pushHistory(track);
+    } catch (_err) {
+      // ignore
+    }
   }
 
-  const msMod = await safeImport('./mediasession.js');
+  const msMod = await loadOptional('./mediasession.js');
   if (msMod) {
-    msMod.updateMetadata?.(track);
-    msMod.updatePlaybackState?.(true);
+    try {
+      msMod.updateMetadata?.(track);
+      msMod.updatePlaybackState?.(true);
+    } catch (_err) {
+      // ignore
+    }
   }
 
   try {
-    await audioEngine.load(track.streamUrl);
-    audioEngine.setVolume(state.volume);
-    audioEngine.setMuted(state.muted);
+    const streamUrl =
+      track.streamUrl || track.url || track.audioUrl || track.src || '';
+    if (!streamUrl) {
+      throw new Error('Track tidak memiliki streamUrl');
+    }
+
+    await audioEngine.load(streamUrl);
+    const latest = getState();
+    audioEngine.setVolume(typeof latest.volume === 'number' ? latest.volume : 0.8);
+    audioEngine.setMuted(Boolean(latest.muted));
     await audioEngine.play();
   } catch (_err) {
-    showToast('Gagal memutar audio, mencoba alternatif...', { type: 'warning' });
+    await showToastSafe('Gagal memutar audio, mencoba alternatif...', {
+      type: 'warning'
+    });
+
     try {
-      const pm = await safeImport('../provider/provider-manager.js');
+      const pm = await loadOptional('../provider/provider-manager.js');
       if (pm && typeof pm.resolveStream === 'function') {
         const resolved = await pm.resolveStream(track);
         const altUrl =
@@ -93,19 +479,23 @@ export async function playTrack(track, options = {}) {
         if (altUrl) {
           await audioEngine.load(altUrl);
           await audioEngine.play();
+          return;
         }
       }
     } catch (_e2) {
-      setState({ isPlaying: false });
-      syncUI();
+      // abaikan, lanjut set isPlaying false
     }
+
+    setState({ isPlaying: false });
+    syncUI();
   }
 }
 
 export async function playAt(index) {
   const { queue: q } = getState();
-  if (!q || index < 0 || index >= q.length) return;
-  const track = q[index];
+  const list = Array.isArray(q) ? q : [];
+  if (index < 0 || index >= list.length) return;
+  const track = list[index];
   await playTrack(track, {
     context: getState().contextLabel || 'NOW PLAYING',
     index
@@ -113,50 +503,64 @@ export async function playAt(index) {
 }
 
 export async function togglePlay() {
-  const { isPlaying } = getState();
-  const msMod = await safeImport('./mediasession.js');
+  const { isPlaying, queueIndex, queue: q } = getState();
+  const msMod = await loadOptional('./mediasession.js');
+  const list = Array.isArray(q) ? q : [];
 
   if (isPlaying) {
     audioEngine.pause();
     setState({ isPlaying: false });
     msMod?.updatePlaybackState?.(false);
-  } else {
-    if (!audioEngine.getAudioElement()?.src) {
-      await playAt(getState().queueIndex);
-      return;
-    }
-    await audioEngine.play();
-    setState({ isPlaying: true });
-    msMod?.updatePlaybackState?.(true);
+    syncUI();
+    return;
   }
+
+  const audioEl = audioEngine.getAudioElement();
+  const hasSrc = Boolean(audioEl && audioEl.src);
+
+  if (!hasSrc) {
+    if (list.length > 0) {
+      await playAt(Number.isFinite(queueIndex) ? queueIndex : 0);
+    }
+    return;
+  }
+
+  await audioEngine.play();
+  setState({ isPlaying: true });
+  msMod?.updatePlaybackState?.(true);
   syncUI();
 }
 
 export async function next() {
   const state = getState();
-  let nextIdx = queue.nextIndex(true);
+  let nextIdx = await queueNextIndex(true);
 
   if (nextIdx === -1) {
     if (state.autoplaySimilar) {
       try {
-        const pm = await safeImport('../provider/provider-manager.js');
+        const pm = await loadOptional('../provider/provider-manager.js');
         const query = state.currentTrack?.artist || 'ambient focus';
-        const results = pm?.searchAll
-          ? await pm.searchAll(query, { providerFilter: state.providerFilter, minDuration: 0, limit: 7 })
-          : [];
+        const results =
+          pm && typeof pm.searchAll === 'function'
+            ? await pm.searchAll(query, {
+                providerFilter: state.providerFilter,
+                minDuration: 0,
+                limit: 7
+              })
+            : [];
         if (Array.isArray(results) && results.length > 0) {
-          queue.setQueue(results, 0, {
+          await setQueueSafe(results, 0, {
             contextLabel: `SIMILAR TO ${state.currentTrack?.artist || 'AURA'}`
           });
           await playAt(0);
           return;
         }
       } catch (_err) {
-        // fallback to first track
+        // fallback loop
       }
     }
-    // fallback loop
-    nextIdx = 0;
+    const list = Array.isArray(state.queue) ? state.queue : [];
+    if (list.length > 0) nextIdx = 0;
   }
 
   if (nextIdx >= 0) {
@@ -172,13 +576,14 @@ export async function prev() {
     syncUI();
     return;
   }
-  const prevIdx = queue.prevIndex();
+  const prevIdx = await queuePrevIndex();
   await playAt(prevIdx);
 }
 
 export function seek(sec) {
   const { duration } = getState();
-  const target = clamp(sec, 0, duration || 999999);
+  const maxDur = Number(duration) > 0 ? Number(duration) : 999999;
+  const target = clamp(Number(sec) || 0, 0, maxDur);
   audioEngine.seek(target);
   setState({ currentTime: target });
   syncUI();
@@ -186,13 +591,15 @@ export function seek(sec) {
 
 export function seekBy(delta) {
   const { currentTime, duration } = getState();
-  seek(clamp(currentTime + delta, 0, duration || 999999));
+  const cur = Number(currentTime) || 0;
+  const maxDur = Number(duration) > 0 ? Number(duration) : 999999;
+  seek(clamp(cur + (Number(delta) || 0), 0, maxDur));
 }
 
 export function setVolume(v) {
-  const vol = clamp(v, 0, 1);
+  const vol = clamp(Number(v) || 0, 0, 1);
   audioEngine.setVolume(vol);
-  const muted = vol === 0 ? true : getState().muted;
+  const muted = vol === 0 ? true : Boolean(getState().muted);
   audioEngine.setMuted(muted);
   setState({ volume: vol, muted });
   syncUI();
@@ -209,40 +616,57 @@ export function toggleMute() {
 export function cycleRepeat() {
   const { repeat } = getState();
   const order = ['off', 'all', 'one'];
-  const nextRepeat = order[(order.indexOf(repeat) + 1) % order.length];
+  const nextRepeat = order[(order.indexOf(repeat) + 1) % order.length] || 'off';
   setState({ repeat: nextRepeat });
   syncUI();
   return nextRepeat;
 }
 
-export function toggleShuffle() {
-  queue.toggleShuffle();
+export async function toggleShuffle() {
+  const result = await toggleShuffleSafe();
   syncUI();
-  return getState().shuffle;
+  return result;
 }
 
 export async function toggleLike(track) {
   const target = track || getState().currentTrack;
   if (!target) return false;
-  const libMod = await safeImport('./library.js');
+
+  const libMod = await loadOptional('./library.js');
   let liked = false;
+
   if (libMod && typeof libMod.toggleLike === 'function') {
-    liked = libMod.toggleLike(target);
+    try {
+      liked = Boolean(libMod.toggleLike(target));
+    } catch (_err) {
+      liked = false;
+    }
+  } else {
+    const state = getState();
+    const likes = Array.isArray(state.likes) ? [...state.likes] : [];
+    const idx = likes.findIndex((l) => l && l.id === target.id);
+    if (idx >= 0) {
+      likes.splice(idx, 1);
+      liked = false;
+    } else {
+      likes.push(target);
+      liked = true;
+    }
+    setState({ likes });
   }
+
   syncUI();
   return liked;
 }
 
 export function openFullscreen() {
   const root = qs('#fullscreen-player-root');
-  if (root) {
-    root.classList.add('is-open');
-  }
+  if (root) root.classList.add('is-open');
   document.body.classList.add('is-fullscreen');
   setState({ isFullscreen: true });
 
   const { currentTrack, currentTime } = getState();
-  lyrics.refreshLyricsDOM(currentTrack, currentTime);
+  refreshLyricsSafe(currentTrack, currentTime);
   syncUI();
 
   if (typeof window !== 'undefined' && window.location.hash !== '#/fullscreen') {
@@ -252,9 +676,7 @@ export function openFullscreen() {
 
 export function closeFullscreen() {
   const root = qs('#fullscreen-player-root');
-  if (root) {
-    root.classList.remove('is-open');
-  }
+  if (root) root.classList.remove('is-open');
   document.body.classList.remove('is-fullscreen');
   setState({ isFullscreen: false });
 
@@ -264,32 +686,39 @@ export function closeFullscreen() {
   }
 }
 
-function updateQueueDrawer() {
+/* -------------------------------------------------------------------------- */
+/* UI updaters                                                                */
+/* -------------------------------------------------------------------------- */
+
+async function updateQueueDrawer() {
   const drawer = qs('#queue-drawer');
   if (!drawer) return;
+
   const { queue: q, queueIndex } = getState();
+  const list = Array.isArray(q) ? q : [];
   const listEl =
     qs('#queue-list', drawer) ||
     qs('.queue-list', drawer) ||
-    drawer.querySelector('[data-queue-list]');
+    qs('[data-queue-list]', drawer);
 
   if (listEl) {
-    listEl.innerHTML = q
-      .map(
-        (t, idx) => `
-      <div class="queue-item${idx === queueIndex ? ' is-current' : ''}" data-queue-index="${idx}" draggable="true">
-        <span class="queue-index">${String(idx + 1).padStart(2, '0')}</span>
-        <img class="queue-art" src="${t.artwork || getFallbackArtwork()}" alt="${t.title}" onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
-        <div class="queue-meta">
-          <div class="queue-title">${t.title}</div>
-          <div class="queue-artist">${t.artist}</div>
-        </div>
-        <span class="queue-dur">${formatTime(t.duration)}</span>
-      </div>
-    `
-      )
+    listEl.innerHTML = list
+      .map((t, idx) => {
+        if (!t) return '';
+        return `
+          <div class="queue-item${idx === queueIndex ? ' is-current' : ''}" data-queue-index="${idx}" draggable="true">
+            <span class="queue-index">${String(idx + 1).padStart(2, '0')}</span>
+            <img class="queue-art" src="${escapeHTML(t.artwork || getFallbackArtwork())}" alt="${escapeHTML(t.title || '')}" onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+            <div class="queue-meta">
+              <div class="queue-title">${escapeHTML(t.title || '')}</div>
+              <div class="queue-artist">${escapeHTML(t.artist || '')}</div>
+            </div>
+            <span class="queue-dur">${formatTime(t.duration)}</span>
+          </div>
+        `;
+      })
       .join('');
-    listEl.querySelectorAll('img').forEach(attachImageFallback);
+    qsa('img', listEl).forEach(attachImageFallback);
   }
 
   const autoplayToggle = qs('#queue-autoplay-toggle');
@@ -302,7 +731,7 @@ function updateQueueDrawer() {
 
 function updateScrubberUI(elapsed, duration) {
   const safeDur = duration > 0 ? duration : 1;
-  const ratio = clamp(elapsed / safeDur, 0, 1);
+  const ratio = clamp((Number(elapsed) || 0) / safeDur, 0, 1);
   const pct = `${(ratio * 100).toFixed(2)}%`;
 
   const fill = qs('#fs-seek-fill');
@@ -328,10 +757,11 @@ function updateScrubberUI(elapsed, duration) {
 
 function updateBufferedUI(frac) {
   const safe = clamp(frac, 0, 1);
+  const pct = `${(safe * 100).toFixed(2)}%`;
   const bufEl = qs('#fs-seek-buffer');
-  if (bufEl) bufEl.style.width = `${(safe * 100).toFixed(2)}%`;
+  if (bufEl) bufEl.style.width = pct;
   const bpBuf = qs('.bp-seek-buffer');
-  if (bpBuf) bpBuf.style.width = `${(safe * 100).toFixed(2)}%`;
+  if (bpBuf) bpBuf.style.width = pct;
 }
 
 export function updateMiniPlayerUI() {
@@ -347,21 +777,21 @@ export function updateMiniPlayerUI() {
 
   const title = qs('#mini-title', root) || qs('.mini-title', root);
   const artist = qs('#mini-artist', root) || qs('.mini-artist', root);
-  if (title) title.textContent = track.title;
-  if (artist) artist.textContent = track.artist;
+  if (title) title.textContent = track.title || '';
+  if (artist) artist.textContent = track.artist || '';
 
-  const playBtn = qs('#mini-play-btn', root) || qs('[data-action="toggle-play"]', root);
+  const playBtn =
+    qs('#mini-play-btn', root) || qs('[data-action="toggle-play"]', root);
   if (playBtn) {
-    const icon = playBtn.querySelector('i, svg');
-    if (icon) {
-      icon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
-    }
+    const icon = qs('i, svg', playBtn);
+    if (icon) icon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
     playBtn.setAttribute('aria-label', state.isPlaying ? 'Jeda' : 'Putar');
   }
 
   const likeBtn = qs('#mini-like-btn', root) || qs('[data-action="like"]', root);
   if (likeBtn) {
-    const liked = state.likes.some((l) => l.id === track.id);
+    const likes = Array.isArray(state.likes) ? state.likes : [];
+    const liked = likes.some((l) => l && l.id === track.id);
     likeBtn.classList.toggle('is-liked', liked);
     likeBtn.classList.toggle('is-active', liked);
   }
@@ -383,19 +813,20 @@ export function updateBottomPlayerUI() {
   const title = qs('.bp-title', root);
   const artist = qs('.bp-artist', root);
   const badge = qs('.bp-badge', root);
-  if (title) title.textContent = track.title;
-  if (artist) artist.textContent = track.artist;
+  if (title) title.textContent = track.title || '';
+  if (artist) artist.textContent = track.artist || '';
   if (badge) badge.textContent = track.sourceLabel || 'AUDIUS';
 
   const playBtn = qs('.bp-play-btn, [data-bp="play"]', root);
   if (playBtn) {
-    const icon = playBtn.querySelector('i, svg');
+    const icon = qs('i, svg', playBtn);
     if (icon) icon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
   }
 
   const likeBtn = qs('.bp-like-btn, [data-bp="like"]', root);
   if (likeBtn) {
-    const liked = state.likes.some((l) => l.id === track.id);
+    const likes = Array.isArray(state.likes) ? state.likes : [];
+    const liked = likes.some((l) => l && l.id === track.id);
     likeBtn.classList.toggle('is-liked', liked);
     likeBtn.classList.toggle('is-active', liked);
   }
@@ -411,7 +842,8 @@ export function updateBottomPlayerUI() {
 
   const volSlider = qs('.bp-volume-slider, input[type="range"].bp-volume', root);
   if (volSlider && document.activeElement !== volSlider) {
-    volSlider.value = String(Math.round(state.volume * 100));
+    const vol = typeof state.volume === 'number' ? state.volume : 0.8;
+    volSlider.value = String(Math.round(vol * 100));
   }
 
   updateScrubberUI(state.currentTime, state.duration || track.duration);
@@ -426,44 +858,38 @@ export function updateFullscreenUI() {
   const scope = root && root.childElementCount > 0 ? root : document;
 
   const sourceLabel = qs('#fs-source-label', scope);
-  if (sourceLabel) {
-    sourceLabel.textContent = state.contextLabel || 'NOW PLAYING';
-  }
+  if (sourceLabel) sourceLabel.textContent = state.contextLabel || 'NOW PLAYING';
 
   const art = qs('#fs-artwork', scope);
   if (art) ensureArtwork(art, track);
 
   const title = qs('#fs-title', scope);
   const artist = qs('#fs-artist', scope);
-  if (title) title.textContent = track.title;
-  if (artist) artist.textContent = track.artist;
+  if (title) title.textContent = track.title || '';
+  if (artist) artist.textContent = track.artist || '';
 
-  const badge =
-    qs('.badge-provider', scope) ||
-    qs('.fs-info .badge', scope);
-  if (badge) {
-    badge.textContent = track.sourceLabel || 'AUDIUS';
-  }
+  const badge = qs('.badge-provider', scope) || qs('.fs-info .badge', scope);
+  if (badge) badge.textContent = track.sourceLabel || 'AUDIUS';
+
+  const likes = Array.isArray(state.likes) ? state.likes : [];
+  const liked = likes.some((l) => l && l.id === track.id);
 
   const likeBtn = qs('#fs-like-btn', scope);
   if (likeBtn) {
-    const liked = state.likes.some((l) => l.id === track.id);
     likeBtn.classList.toggle('is-liked', liked);
     likeBtn.classList.toggle('is-active', liked);
-    const icon = likeBtn.querySelector('i, svg');
+    const icon = qs('i, svg', likeBtn);
     if (icon) icon.setAttribute('data-lucide', liked ? 'heart' : 'heart');
   }
 
   const playBtn = qs('#fs-play-btn', scope);
   if (playBtn) {
-    const icon = playBtn.querySelector('i, svg');
+    const icon = qs('i, svg', playBtn);
     if (icon) icon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
   }
 
   const shuffleBtn = qs('#fs-shuffle-btn', scope);
-  if (shuffleBtn) {
-    shuffleBtn.classList.toggle('is-active', Boolean(state.shuffle));
-  }
+  if (shuffleBtn) shuffleBtn.classList.toggle('is-active', Boolean(state.shuffle));
 
   const repeatBtn = qs('#fs-repeat-btn', scope);
   if (repeatBtn) {
@@ -481,18 +907,20 @@ export function updateFullscreenUI() {
 
   const volBtn = qs('#fs-volume-btn', scope);
   if (volBtn) {
-    const icon = volBtn.querySelector('i, svg');
+    const icon = qs('i, svg', volBtn);
     if (icon) {
+      const vol = typeof state.volume === 'number' ? state.volume : 0.8;
       let name = 'volume-2';
-      if (state.muted || state.volume === 0) name = 'volume-x';
-      else if (state.volume < 0.5) name = 'volume-1';
+      if (state.muted || vol === 0) name = 'volume-x';
+      else if (vol < 0.5) name = 'volume-1';
       icon.setAttribute('data-lucide', name);
     }
   }
 
   const volSlider = qs('#fs-volume-slider', scope);
   if (volSlider && document.activeElement !== volSlider) {
-    volSlider.value = String(Math.round((state.muted ? 0 : state.volume) * 100));
+    const vol = typeof state.volume === 'number' ? state.volume : 0.8;
+    volSlider.value = String(Math.round((state.muted ? 0 : vol) * 100));
   }
 
   const lyricsCol = qs('#fs-lyrics-col', scope) || qs('.fs-lyrics-col', scope);
@@ -507,11 +935,26 @@ export function updateFullscreenUI() {
 }
 
 export function syncUI() {
-  updateMiniPlayerUI();
-  updateBottomPlayerUI();
-  updateFullscreenUI();
+  try {
+    updateMiniPlayerUI();
+  } catch (err) {
+    console.warn('[player] updateMiniPlayerUI:', err);
+  }
+  try {
+    updateBottomPlayerUI();
+  } catch (err) {
+    console.warn('[player] updateBottomPlayerUI:', err);
+  }
+  try {
+    updateFullscreenUI();
+  } catch (err) {
+    console.warn('[player] updateFullscreenUI:', err);
+  }
 
-  if (typeof window !== 'undefined' && typeof window.lucide?.createIcons === 'function') {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.lucide?.createIcons === 'function'
+  ) {
     try {
       window.lucide.createIcons();
     } catch (_err) {
@@ -520,15 +963,15 @@ export function syncUI() {
   }
 }
 
-function toggleQueueDrawer(force) {
-  const drawer =
-    qs('#queue-drawer') ||
-    qs('.queue-drawer');
-  if (!drawer) return;
+/* -------------------------------------------------------------------------- */
+/* Queue drawer & popover                                                     */
+/* -------------------------------------------------------------------------- */
 
+function toggleQueueDrawer(force) {
+  const drawer = qs('#queue-drawer') || qs('.queue-drawer');
+  if (!drawer) return;
   const willOpen =
     typeof force === 'boolean' ? force : !drawer.classList.contains('is-open');
-
   drawer.classList.toggle('is-open', willOpen);
   if (willOpen) updateQueueDrawer();
 }
@@ -568,7 +1011,7 @@ async function openMorePopover(anchorBtn) {
   `;
   root.appendChild(wrap);
 
-  if (anchorBtn && anchorBtn.getBoundingClientRect) {
+  if (anchorBtn && typeof anchorBtn.getBoundingClientRect === 'function') {
     const rect = anchorBtn.getBoundingClientRect();
     wrap.style.position = 'fixed';
     wrap.style.left = `${Math.max(12, Math.min(rect.left - 180, window.innerWidth - 240))}px`;
@@ -582,13 +1025,13 @@ async function openMorePopover(anchorBtn) {
     wrap.remove();
 
     if (action === 'queue' && track) {
-      queue.addToQueue(track);
-      showToast('Ditambahkan ke antrean', { type: 'success' });
+      await addToQueueSafe(track);
+      await showToastSafe('Ditambahkan ke antrean', { type: 'success' });
       updateQueueDrawer();
     } else if (action === 'artist' && track) {
-      window.location.hash = `#/search?q=${encodeURIComponent(track.artist)}`;
+      window.location.hash = `#/search?q=${encodeURIComponent(track.artist || '')}`;
     } else if (action === 'album' && track) {
-      window.location.hash = `#/search?q=${encodeURIComponent(track.album || track.title)}`;
+      window.location.hash = `#/search?q=${encodeURIComponent(track.album || track.title || '')}`;
     } else if (action === 'info' && track) {
       const modalRoot = qs('#modal-root');
       if (modalRoot) {
@@ -600,10 +1043,10 @@ async function openMorePopover(anchorBtn) {
                 <button type="button" class="modal-close" data-close-modal>&times;</button>
               </div>
               <div class="modal-body">
-                <p><strong>Judul:</strong> ${track.title}</p>
-                <p><strong>Artis:</strong> ${track.artist}</p>
-                <p><strong>Album:</strong> ${track.album || '-'}</p>
-                <p><strong>Sumber:</strong> ${track.sourceLabel || track.source}</p>
+                <p><strong>Judul:</strong> ${escapeHTML(track.title || '')}</p>
+                <p><strong>Artis:</strong> ${escapeHTML(track.artist || '')}</p>
+                <p><strong>Album:</strong> ${escapeHTML(track.album || '-')}</p>
+                <p><strong>Sumber:</strong> ${escapeHTML(track.sourceLabel || track.source || '')}</p>
                 <p><strong>Durasi:</strong> ${formatTime(track.duration)}</p>
                 <button type="button" class="btn-primary" data-more-add-queue>Tambah ke Antrean</button>
               </div>
@@ -615,9 +1058,9 @@ async function openMorePopover(anchorBtn) {
           modalRoot.classList.remove('is-open');
           modalRoot.innerHTML = '';
         });
-        qs('[data-more-add-queue]', modalRoot)?.addEventListener('click', () => {
-          queue.addToQueue(track);
-          showToast('Ditambahkan ke antrean', { type: 'success' });
+        qs('[data-more-add-queue]', modalRoot)?.addEventListener('click', async () => {
+          await addToQueueSafe(track);
+          await showToastSafe('Ditambahkan ke antrean', { type: 'success' });
           modalRoot.classList.remove('is-open');
           modalRoot.innerHTML = '';
         });
@@ -626,22 +1069,35 @@ async function openMorePopover(anchorBtn) {
   });
 
   if (typeof window !== 'undefined' && window.lucide?.createIcons) {
-    window.lucide.createIcons();
+    try {
+      window.lucide.createIcons();
+    } catch (_err) {
+      // ignore
+    }
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Seek handlers                                                              */
+/* -------------------------------------------------------------------------- */
 
 function handleSeekPointerDown(ev) {
   const trackEl = qs('#fs-seek-track') || ev.currentTarget;
   if (!trackEl) return;
   isScrubbing = true;
-  trackEl.setPointerCapture?.(ev.pointerId);
+  try {
+    trackEl.setPointerCapture?.(ev.pointerId);
+  } catch (_err) {
+    // ignore
+  }
 
   const updateFromEvent = (e) => {
     const rect = trackEl.getBoundingClientRect();
+    if (!rect.width) return;
     const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
     scrubbingRatio = ratio;
     const { duration } = getState();
-    const previewTime = ratio * (duration || 342);
+    const previewTime = ratio * (Number(duration) || 342);
 
     const fill = qs('#fs-seek-fill');
     const thumb = qs('#fs-seek-thumb');
@@ -664,7 +1120,7 @@ function handleSeekPointerDown(ev) {
     isScrubbing = false;
     updateFromEvent(upEv);
     const { duration } = getState();
-    seek(scrubbingRatio * (duration || 342));
+    seek(scrubbingRatio * (Number(duration) || 342));
 
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
@@ -681,9 +1137,10 @@ function handleSeekHover(ev) {
   const tooltip = qs('#fs-seek-tooltip');
   if (!trackEl || !tooltip) return;
   const rect = trackEl.getBoundingClientRect();
+  if (!rect.width) return;
   const ratio = clamp((ev.clientX - rect.left) / rect.width, 0, 1);
   const { duration } = getState();
-  const preview = ratio * (duration || 342);
+  const preview = ratio * (Number(duration) || 342);
 
   tooltip.textContent = formatTime(preview);
   tooltip.style.left = `${(ratio * 100).toFixed(2)}%`;
@@ -694,6 +1151,10 @@ function handleSeekLeave() {
   const tooltip = qs('#fs-seek-tooltip');
   if (tooltip) tooltip.classList.remove('is-visible');
 }
+
+/* -------------------------------------------------------------------------- */
+/* Controls binding                                                           */
+/* -------------------------------------------------------------------------- */
 
 export function bindControls() {
   if (controlsBound) return;
@@ -713,24 +1174,23 @@ export function bindControls() {
   });
 
   qs('#fs-share-btn')?.addEventListener('click', async () => {
-    const shareMod = await safeImport('./share.js');
+    const shareMod = await loadOptional('./share.js');
     shareMod?.shareCurrentTrack?.();
   });
 
   qs('#fs-device-btn')?.addEventListener('click', async (ev) => {
-    const dp = await safeImport('./device-picker.js');
+    const dp = await loadOptional('./device-picker.js');
     dp?.openDevicePopover?.(ev.currentTarget);
   });
 
   qs('#fs-sleep-btn')?.addEventListener('click', async (ev) => {
-    const st = await safeImport('./sleep-timer.js');
+    const st = await loadOptional('./sleep-timer.js');
     st?.openSleepPopover?.(ev.currentTarget);
   });
 
   // Queue autoplay toggle
   qs('#queue-autoplay-toggle')?.addEventListener('change', (ev) => {
-    const checked = Boolean(ev.target.checked);
-    queue.setAutoplaySimilar(checked);
+    setAutoplaySimilarSafe(Boolean(ev.target.checked));
   });
 
   // Transport controls
@@ -743,8 +1203,7 @@ export function bindControls() {
   // Volume
   qs('#fs-volume-btn')?.addEventListener('click', toggleMute);
   qs('#fs-volume-slider')?.addEventListener('input', (ev) => {
-    const val = Number(ev.target.value) / 100;
-    setVolume(val);
+    setVolume((Number(ev.target.value) || 0) / 100);
   });
 
   // Lyrics toggle
@@ -761,11 +1220,11 @@ export function bindControls() {
   // Title / Artist click -> search
   qs('#fs-title')?.addEventListener('click', () => {
     const t = getState().currentTrack;
-    if (t) window.location.hash = `#/search?q=${encodeURIComponent(t.title)}`;
+    if (t) window.location.hash = `#/search?q=${encodeURIComponent(t.title || '')}`;
   });
   qs('#fs-artist')?.addEventListener('click', () => {
     const t = getState().currentTrack;
-    if (t) window.location.hash = `#/search?q=${encodeURIComponent(t.artist)}`;
+    if (t) window.location.hash = `#/search?q=${encodeURIComponent(t.artist || '')}`;
   });
 
   // Like
@@ -792,7 +1251,7 @@ export function bindControls() {
   const bp = qs('#bottom-player-root');
   if (bp) {
     bp.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('[data-bp], button');
+      const btn = ev.target.closest?.('[data-bp], button');
       if (!btn) return;
       const action = btn.getAttribute('data-bp');
       if (action === 'play' || btn.classList.contains('bp-play-btn')) togglePlay();
@@ -805,36 +1264,40 @@ export function bindControls() {
     });
 
     bp.addEventListener('input', (ev) => {
-      if (ev.target.matches('input[type="range"].bp-volume, .bp-volume-slider')) {
-        setVolume(Number(ev.target.value) / 100);
+      if (ev.target.matches?.('input[type="range"].bp-volume, .bp-volume-slider')) {
+        setVolume((Number(ev.target.value) || 0) / 100);
       }
     });
   }
 
   // Audio engine events
   audioEngine.on('timeupdate', (time) => {
-    if (!isScrubbing) {
-      const state = getState();
-      setState({ currentTime: Number(time) || 0 });
-      updateScrubberUI(state.currentTime, state.duration);
-      lyrics.updateHighlight(state.currentTime);
-      const progressEl = qs('#fs-seek-track');
-      if (progressEl) {
-        const dur = state.duration || 1;
-        progressEl.setAttribute('aria-valuenow', String(Math.round((state.currentTime / dur) * 100)));
-      }
+    if (isScrubbing) return;
+    const state = getState();
+    const cur = Number(time) || 0;
+    setState({ currentTime: cur });
+    updateScrubberUI(cur, state.duration);
+    updateLyricsHighlightSafe(cur);
+
+    const progressEl = qs('#fs-seek-track');
+    if (progressEl) {
+      const dur = Number(state.duration) || 1;
+      progressEl.setAttribute(
+        'aria-valuenow',
+        String(Math.round((cur / dur) * 100))
+      );
     }
   });
 
   audioEngine.on('loadedmetadata', ({ duration }) => {
-    if (duration > 0) {
-      setState({ duration });
+    if (Number(duration) > 0) {
+      setState({ duration: Number(duration) });
       syncUI();
     }
   });
 
   audioEngine.on('progress', (frac) => {
-    setState({ buffered: frac });
+    setState({ buffered: Number(frac) || 0 });
     updateBufferedUI(frac);
   });
 
@@ -868,7 +1331,11 @@ export function bindControls() {
     const popRoot = qs('#popover-root');
     if (!popRoot) return;
     const openPop = popRoot.firstElementChild;
-    if (openPop && !openPop.contains(ev.target) && !ev.target.closest('#fs-more-btn, #fs-device-btn, #fs-sleep-btn')) {
+    if (
+      openPop &&
+      !openPop.contains(ev.target) &&
+      !ev.target.closest?.('#fs-more-btn, #fs-device-btn, #fs-sleep-btn')
+    ) {
       openPop.remove();
     }
   });
@@ -882,18 +1349,19 @@ export function startProgressTimer() {
 
     const cur = audioEngine.getCurrentTime();
     const state = getState();
+    const engineDur = audioEngine.getDuration();
     const dur =
-      audioEngine.getDuration() > 0
-        ? audioEngine.getDuration()
-        : state.duration || state.currentTrack?.duration || 342;
+      engineDur > 0
+        ? engineDur
+        : Number(state.duration) || Number(state.currentTrack?.duration) || 342;
 
-    if (Math.abs(cur - state.currentTime) > 0.2) {
+    if (Math.abs(cur - (Number(state.currentTime) || 0)) > 0.2) {
       setState({ currentTime: cur, duration: dur });
     } else if (dur !== state.duration) {
       setState({ duration: dur });
     }
 
     updateScrubberUI(cur, dur);
-    lyrics.updateHighlight(cur);
+    updateLyricsHighlightSafe(cur);
   }, 250);
 }
