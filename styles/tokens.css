@@ -1,0 +1,84 @@
+/* styles/tokens.css */
+
+:root {
+  /* Core Palette */
+  --bg: #09090B;
+  --bg-elevated: #121214;
+  --bg-card: #141416;
+  --bg-hover: #1A1A1E;
+  --line: #1F1F23;
+  --line-strong: #26262A;
+
+  /* Typography Colors */
+  --text: #FAFAFA;
+  --text-muted: #A1A1AA;
+  --text-dim: #52525B;
+
+  /* Accent (Strictly controlled) */
+  --accent: #1ED760;
+  --accent-soft: #0E2A18;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Layout Dimensions */
+  --sidebar-w: 240px;
+  --topbar-h: 56px;
+  --bottom-player-h: 76px;
+  --mini-player-h: 64px;
+  --bottom-nav-h: 62px;
+
+  /* Spacing Scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* Shadows & Transitions */
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Fonts */
+  --font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-mono: ui-monospace, 'JetBrains Mono', monospace;
+
+  /* Z-Index Hierarchy */
+  --z-topbar: 50;
+  --z-bottom-player: 70;
+  --z-mini-player: 80;
+  --z-bottom-nav: 90;
+  --z-fullscreen: 100;
+  --z-drawer: 120;
+  --z-popover: 130;
+  --z-modal: 140;
+  --z-toast: 150;
+
+  /* Safe Area Insets */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Dark-only application: force dark tokens even if OS prefers light */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #09090B;
+    --bg-elevated: #121214;
+    --bg-card: #141416;
+    --bg-hover: #1A1A1E;
+    --line: #1F1F23;
+    --line-strong: #26262A;
+    --text: #FAFAFA;
+    --text-muted: #A1A1AA;
+    --text-dim: #52525B;
+    --accent: #1ED760;
+    --accent-soft: #0E2A18;
+  }
+}
