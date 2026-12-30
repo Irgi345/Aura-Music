@@ -79,7 +79,27 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!.*\\.[a-zA-Z0-9]+$).*)",
+      "source": "/js/(.*)",
+      "destination": "/js/$1"
+    },
+    {
+      "source": "/styles/(.*)",
+      "destination": "/styles/$1"
+    },
+    {
+      "source": "/provider/(.*)",
+      "destination": "/provider/$1"
+    },
+    {
+      "source": "/html/(.*)",
+      "destination": "/html/$1"
+    },
+    {
+      "source": "/(manifest\\.json|service-worker\\.js|favicon\\.svg|robots\\.txt)",
+      "destination": "/$1"
+    },
+    {
+      "source": "/((?!api/|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
   ]
