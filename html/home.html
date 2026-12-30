@@ -1,1 +1,137 @@
+<!-- html/home.html -->
+<div data-partial="home">
+  <section class="home-hero">
+    <div class="home-hero__greet">
+      <h1>Selamat Malam</h1>
+      <p class="muted">Hai, Aura</p>
+    </div>
+    <div class="home-hero__actions desktop-only">
+      <button type="button" class="icon-btn" aria-label="Notifikasi">
+        <i data-lucide="bell"></i>
+      </button>
+      <button type="button" class="icon-btn" aria-label="Cari">
+        <i data-lucide="search"></i>
+      </button>
+      <img class="avatar-sm artwork-img" src="" alt="Aura"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+    </div>
+    <div class="home-hero__actions mobile-only">
+      <button type="button" class="icon-btn" aria-label="Notifikasi">
+        <i data-lucide="bell"></i>
+      </button>
+      <img class="avatar-sm artwork-img" src="" alt="Aura"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+    </div>
+  </section>
 
+  <div class="home-filters" data-filter-row>
+    <button type="button" class="pill pill--active-solid desktop-only">Semua</button>
+    <button type="button" class="pill pill--active-outline mobile-only">Semua</button>
+    <button type="button" class="pill">Musik</button>
+    <button type="button" class="pill">Durasi 5+ Menit</button>
+    <button type="button" class="pill">Fokus</button>
+  </div>
+
+  <section class="quick-access" id="home-quick-access">
+    <button type="button" class="qa-card" data-quick="midnight-echoes">
+      <img class="qa-card__art artwork-img" src="" alt="Midnight Echoes"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <span class="qa-card__title">Midnight Echoes</span>
+    </button>
+    <button type="button" class="qa-card" data-quick="deep-focus">
+      <img class="qa-card__art artwork-img" src="" alt="Deep Focus 5+ Min"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <span class="qa-card__title">Deep Focus 5+ Min</span>
+    </button>
+    <button type="button" class="qa-card" data-quick="liked">
+      <span class="qa-card__heart-icon" aria-hidden="true">
+        <i data-lucide="heart"></i>
+      </span>
+      <img class="qa-card__art artwork-img" src="" alt="Lagu Disukai"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <span class="qa-card__title">Lagu Disukai</span>
+    </button>
+    <button type="button" class="qa-card" data-quick="ambient-night">
+      <img class="qa-card__art artwork-img" src="" alt="Ambient Night"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <span class="qa-card__title">Ambient Night</span>
+    </button>
+  </section>
+
+  <section class="featured-banner" id="home-featured">
+    <div class="featured-banner__content">
+      <h2>Featured Long-Form</h2>
+      <p>Curated 5+ minute tracks</p>
+    </div>
+    <button type="button" class="play-fab" aria-label="Putar Featured" data-play-featured>
+      <i data-lucide="play"></i>
+    </button>
+  </section>
+
+  <header class="section-header">
+    <h3>Trending Sekarang</h3>
+    <a href="#/search" class="muted">Lihat Semua</a>
+  </header>
+
+  <div class="trending-grid" id="trending-grid">
+    <article class="trending-card" data-track-id="nocturne-vol-2">
+      <div class="artwork">
+        <img class="artwork-img" src="" alt="Nocturne Vol. 2"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <button type="button" class="play-fab play-fab--sm" aria-label="Putar Nocturne Vol. 2">
+          <i data-lucide="play"></i>
+        </button>
+      </div>
+      <h4 class="title truncate">Nocturne Vol. 2</h4>
+      <p class="artist truncate">Kiasmos Project</p>
+    </article>
+
+    <article class="trending-card" data-track-id="velvet-horizon">
+      <div class="artwork">
+        <img class="artwork-img" src="" alt="Velvet Horizon"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <button type="button" class="play-fab play-fab--sm" aria-label="Putar Velvet Horizon">
+          <i data-lucide="play"></i>
+        </button>
+      </div>
+      <h4 class="title truncate">Velvet Horizon</h4>
+      <p class="artist truncate">Sora &amp; Nils</p>
+    </article>
+
+    <article class="trending-card" data-track-id="ocean-drifts">
+      <div class="artwork">
+        <img class="artwork-img" src="" alt="Ocean Drifts"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <button type="button" class="play-fab play-fab--sm" aria-label="Putar Ocean Drifts">
+          <i data-lucide="play"></i>
+        </button>
+      </div>
+      <h4 class="title truncate">Ocean Drifts</h4>
+      <p class="artist truncate">Deep Wave Collective</p>
+    </article>
+
+    <article class="trending-card" data-track-id="silent-pulse">
+      <div class="artwork">
+        <img class="artwork-img" src="" alt="Silent Pulse"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <button type="button" class="play-fab play-fab--sm" aria-label="Putar Silent Pulse">
+          <i data-lucide="play"></i>
+        </button>
+      </div>
+      <h4 class="title truncate">Silent Pulse</h4>
+      <p class="artist truncate">Vesper</p>
+    </article>
+
+    <article class="trending-card" data-track-id="monolith">
+      <div class="artwork">
+        <img class="artwork-img" src="" alt="Monolith"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <button type="button" class="play-fab play-fab--sm" aria-label="Putar Monolith">
+          <i data-lucide="play"></i>
+        </button>
+      </div>
+      <h4 class="title truncate">Monolith</h4>
+      <p class="artist truncate">Kairo</p>
+    </article>
+  </div>
+</div>

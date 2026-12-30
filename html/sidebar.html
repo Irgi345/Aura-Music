@@ -1,0 +1,57 @@
+<!-- html/sidebar.html -->
+<aside class="sidebar" data-partial="sidebar">
+  <div class="sidebar__logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Aura Music Logo">
+      <path d="M4 14C7 8 10 8 14 14C18 20 21 20 24 14" stroke="#FAFAFA" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M4 19C7 13 10 13 14 19C18 25 21 25 24 19" stroke="#FAFAFA" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+      <path d="M4 9C7 3 10 3 14 9C18 15 21 15 24 9" stroke="#FAFAFA" stroke-width="2.2" stroke-linecap="round" opacity="0.35"/>
+    </svg>
+    <button type="button" class="icon-btn" aria-label="Ciutkan sidebar" id="sidebar-collapse-btn">
+      <i data-lucide="panel-left"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar__nav" aria-label="Navigasi utama">
+    <a class="nav-item nav-item--active" data-route="home" href="#/home">
+      <i data-lucide="house"></i>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" data-route="search" href="#/search">
+      <i data-lucide="search"></i>
+      <span>Cari</span>
+    </a>
+    <a class="nav-item" data-route="koleksi" href="#/koleksi">
+      <i data-lucide="library"></i>
+      <span>Koleksi Kamu</span>
+    </a>
+    <a class="nav-item" data-route="profile" href="#/profile">
+      <i data-lucide="user"></i>
+      <span>Profile</span>
+    </a>
+    <a class="nav-item" data-route="setting" href="#/setting">
+      <i data-lucide="settings"></i>
+      <span>Pengaturan</span>
+    </a>
+  </nav>
+
+  <div class="sidebar__section">
+    <p class="sidebar__heading">PLAYLISTS &amp; KOLEKSI</p>
+    <ul id="sidebar-playlists">
+      <li><a data-playlist="fav" href="#/koleksi?playlist=fav">Favorit Sepanjang Masa</a></li>
+      <li><a data-playlist="focus" href="#/koleksi?playlist=focus">Fokus &amp; Ambient 5+ Min</a></li>
+      <li><a data-playlist="koleksi" href="#/koleksi?playlist=koleksi">Koleksi Lagu</a></li>
+    </ul>
+  </div>
+
+  <div class="sidebar__profile">
+    <img class="avatar-sm artwork-img" src="" alt="Aura"
+         onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+    <div>
+      <strong>Aura</strong>
+      <small class="muted">High-res Listener</small>
+    </div>
+    <button type="button" class="icon-btn" aria-label="Ganti profil">
+      <i data-lucide="chevrons-up-down"></i>
+    </button>
+  </div>
+</aside>

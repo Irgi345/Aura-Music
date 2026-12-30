@@ -1,0 +1,109 @@
+<!-- html/setting.html -->
+<div data-partial="setting">
+  <header class="view-header setting-header">
+    <h1>Pengaturan</h1>
+    <button type="button" class="btn btn--outline" id="save-settings-btn">
+      <span>Simpan Perubahan</span>
+    </button>
+  </header>
+
+  <section class="settings-group">
+    <h3 class="settings-group__title">PROVIDER &amp; KUALITAS AUDIO</h3>
+    <div class="settings-card">
+      <div class="setting-row">
+        <div class="setting-row__meta">
+          <strong>Sumber Audio Default</strong>
+          <p class="muted">Prioritaskan provider musik terbuka</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Sumber Audio Default">
+          <button type="button" class="segmented__btn segmented__btn--active" data-provider="all">Semua Provider</button>
+          <button type="button" class="segmented__btn" data-provider="audius">Audius</button>
+          <button type="button" class="segmented__btn" data-provider="archive">Archive 5+ Min</button>
+          <button type="button" class="segmented__btn" data-provider="soundfreely">SoundFreely</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-row__meta">
+          <strong>Kualitas Streaming</strong>
+          <p class="muted">Bitrate pemutaran audio</p>
+        </div>
+        <select class="select" aria-label="Kualitas Streaming">
+          <option value="hires" selected>Hi-Res Lossless (320 kbps)</option>
+          <option value="high">High (256 kbps)</option>
+          <option value="normal">Normal (128 kbps)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-row__meta">
+          <strong>Prioritaskan Trek 5+ Menit</strong>
+          <p class="muted">Saring lagu berdurasi panjang otomatis</p>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" checked aria-label="Prioritaskan Trek 5+ Menit">
+          <span class="toggle__track" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="settings-group">
+    <h3 class="settings-group__title">PEMUTARAN &amp; LIRIK</h3>
+    <div class="settings-card">
+      <div class="setting-row">
+        <div class="setting-row__meta">
+          <strong>Autoplay Lagu Serupa</strong>
+          <p class="muted">Putar otomatis saat antrean habis</p>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" checked aria-label="Autoplay Lagu Serupa">
+          <span class="toggle__track" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-row__meta">
+          <strong>Crossfade / Fade-Out Halus</strong>
+          <p class="muted">Transisi halus antar lagu</p>
+        </div>
+        <div class="setting-row__range">
+          <input type="range" class="range" min="0" max="12" step="1" value="4" aria-label="Crossfade / Fade-Out Halus">
+          <span class="value-txt tabular-nums">4 dtk</span>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-row__meta">
+          <strong>Lirik Tersinkronisasi Otomatis</strong>
+          <p class="muted">Gulir lirik waktu nyata</p>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" checked aria-label="Lirik Tersinkronisasi Otomatis">
+          <span class="toggle__track" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="settings-group">
+    <h3 class="settings-group__title">DATA &amp; PENYIMPANAN</h3>
+    <div class="settings-card">
+      <div class="setting-row">
+        <div class="setting-row__meta">
+          <strong>Cache Lokal Tersimpan</strong>
+          <p class="muted">Data koleksi, riwayat, &amp; lirik offline</p>
+        </div>
+        <span class="value-txt tabular-nums" id="cache-size">18.4 MB</span>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-row__meta">
+          <strong>Reset Data Lokal</strong>
+          <p class="muted">Bersihkan seluruh cache dan pengaturan ke awal</p>
+        </div>
+        <button type="button" class="btn btn--outline" id="reset-local-data-btn">Reset Data</button>
+      </div>
+    </div>
+  </section>
+</div>

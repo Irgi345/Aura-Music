@@ -1,0 +1,158 @@
+<!-- html/profile.html -->
+<div data-partial="profile">
+  <header class="view-header profile-header">
+    <h1>Profile</h1>
+    <button type="button" class="btn btn--outline">
+      <i data-lucide="edit-3"></i>
+      <span>Edit Profil</span>
+    </button>
+  </header>
+
+  <section class="profile-card">
+    <div class="profile-card__top">
+      <img class="profile-card__avatar artwork-img" src="" alt="Aura"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <div class="profile-card__identity">
+        <span class="badge-highres">● HIGH-RES LISTENER</span>
+        <h2>Aura</h2>
+        <p class="muted">Exploring long-form ambient, minimal electronics, and deep focus soundscapes.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <strong class="tabular-nums">24</strong>
+        <span class="muted">Lagu Disukai</span>
+      </div>
+      <div class="stat">
+        <strong class="tabular-nums">6</strong>
+        <span class="muted">Playlist</span>
+      </div>
+      <div class="stat">
+        <strong class="tabular-nums">1.420</strong>
+        <span class="muted">Menit Mendengarkan</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile-section">
+    <header class="section-header">
+      <h3>Top Tracks Minggu Ini</h3>
+      <button type="button" class="text-btn muted" aria-label="Putar semua top tracks">
+        <i data-lucide="play" aria-hidden="true"></i>
+        <span>Play all</span>
+      </button>
+    </header>
+
+    <div class="top-tracks">
+      <article class="top-track-card" data-track-id="midnight-echoes">
+        <img class="artwork-img" src="" alt="Midnight Echoes"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <h4 class="truncate">Midnight Echoes</h4>
+        <p class="muted truncate">Aura &amp; The Architects</p>
+        <span class="play-count tabular-nums">
+          <i data-lucide="play" aria-hidden="true"></i> 48x diputar
+        </span>
+      </article>
+
+      <article class="top-track-card" data-track-id="nocturne-vol-2">
+        <img class="artwork-img" src="" alt="Nocturne Vol. 2"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <h4 class="truncate">Nocturne Vol. 2</h4>
+        <p class="muted truncate">Kiasmos Project</p>
+        <span class="play-count tabular-nums">
+          <i data-lucide="play" aria-hidden="true"></i> 30x diputar
+        </span>
+      </article>
+
+      <article class="top-track-card" data-track-id="velvet-horizon">
+        <img class="artwork-img" src="" alt="Velvet Horizon"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <h4 class="truncate">Velvet Horizon</h4>
+        <p class="muted truncate">Sora &amp; Nils</p>
+        <span class="play-count tabular-nums">
+          <i data-lucide="play" aria-hidden="true"></i> 28x diputar
+        </span>
+      </article>
+
+      <article class="top-track-card" data-track-id="ocean-drifts">
+        <img class="artwork-img" src="" alt="Ocean Drifts"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <h4 class="truncate">Ocean Drifts</h4>
+        <p class="muted truncate">Deep Wave Collective</p>
+        <span class="play-count tabular-nums">
+          <i data-lucide="play" aria-hidden="true"></i> 22x diputar
+        </span>
+      </article>
+    </div>
+  </section>
+
+  <section class="profile-section">
+    <header class="section-header">
+      <h3>Playlist Publik</h3>
+    </header>
+
+    <div class="public-playlists-mobile mobile-only">
+      <button type="button" class="playlist-row" data-playlist="fav">
+        <img class="playlist-row__art artwork-img" src="" alt="Favorit Sepanjang Masa"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="playlist-row__meta">
+          <strong class="truncate">Favorit Sepanjang Masa</strong>
+          <span class="muted tabular-nums">24 lagu • Publik</span>
+        </div>
+        <i data-lucide="play" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" class="playlist-row" data-playlist="focus">
+        <img class="playlist-row__art artwork-img" src="" alt="Fokus &amp; Ambient 5+ Min"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="playlist-row__meta">
+          <strong class="truncate">Fokus &amp; Ambient 5+ Min</strong>
+          <span class="muted tabular-nums">12 lagu • Publik</span>
+        </div>
+        <i data-lucide="play" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" class="playlist-row" data-playlist="late-night">
+        <img class="playlist-row__art artwork-img" src="" alt="Late Night Architecture"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="playlist-row__meta">
+          <strong class="truncate">Late Night Architecture</strong>
+          <span class="muted tabular-nums">18 lagu • Publik</span>
+        </div>
+        <i data-lucide="play" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="public-playlists-desktop desktop-only">
+      <button type="button" class="playlist-card" data-playlist="fav">
+        <img class="playlist-card__art artwork-img" src="" alt="Favorit Sepanjang Masa"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="playlist-card__meta">
+          <strong class="truncate">Favorit Sepanjang Masa</strong>
+          <span class="muted tabular-nums">24 lagu • Publik</span>
+        </div>
+        <i data-lucide="play" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" class="playlist-card" data-playlist="focus">
+        <img class="playlist-card__art artwork-img" src="" alt="Fokus &amp; Ambient 5+ Min"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="playlist-card__meta">
+          <strong class="truncate">Fokus &amp; Ambient 5+ Min</strong>
+          <span class="muted tabular-nums">12 lagu • Publik</span>
+        </div>
+        <i data-lucide="play" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" class="playlist-card" data-playlist="late-night">
+        <img class="playlist-card__art artwork-img" src="" alt="Late Night Architecture"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="playlist-card__meta">
+          <strong class="truncate">Late Night Architecture</strong>
+          <span class="muted tabular-nums">16 lagu • Publik</span>
+        </div>
+        <i data-lucide="play" aria-hidden="true"></i>
+      </button>
+    </div>
+  </section>
+</div>

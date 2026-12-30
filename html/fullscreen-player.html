@@ -1,0 +1,111 @@
+<!-- html/fullscreen-player.html -->
+<div class="fullscreen__inner" data-partial="fullscreen-player">
+  <header class="fs-header">
+    <div class="fs-header__left">
+      <button type="button" id="fs-collapse" class="icon-btn" aria-label="Kecilkan">
+        <i data-lucide="chevron-down"></i>
+      </button>
+      <button type="button" id="fs-back" class="icon-btn desktop-only" aria-label="Kembali">
+        <i data-lucide="chevron-left"></i>
+      </button>
+      <button type="button" id="fs-forward" class="icon-btn desktop-only" aria-label="Maju">
+        <i data-lucide="chevron-right"></i>
+      </button>
+      <span class="fs-header__label" id="fs-source-label">NOW PLAYING</span>
+    </div>
+    <div class="fs-header__right">
+      <button type="button" id="fs-queue-btn" class="icon-btn" aria-label="Antrean">
+        <i data-lucide="list-music"></i>
+      </button>
+      <button type="button" id="fs-share-btn" class="icon-btn" aria-label="Bagikan">
+        <i data-lucide="share"></i>
+      </button>
+      <button type="button" id="fs-device-btn" class="icon-btn" aria-label="Perangkat">
+        <i data-lucide="monitor"></i>
+      </button>
+      <button type="button" id="fs-sleep-btn" class="icon-btn" aria-label="Timer tidur">
+        <i data-lucide="moon"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="fs-body">
+    <div class="fs-artwork-col">
+      <div class="fs-artwork">
+        <img id="fs-artwork" class="artwork-img" src="" alt="Midnight Echoes"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="fs-artwork__overlay" id="fs-cover-title">Midnight Echoes</div>
+      </div>
+      <div class="fs-info">
+        <div>
+          <h2 id="fs-title">Midnight Echoes</h2>
+          <p id="fs-artist" class="muted">Aura &amp; The Architects</p>
+        </div>
+        <div class="fs-info__actions">
+          <button type="button" id="fs-like-btn" class="icon-btn" aria-label="Suka">
+            <i data-lucide="heart"></i>
+          </button>
+          <button type="button" id="fs-more-btn" class="icon-btn" aria-label="Opsi">
+            <i data-lucide="more-horizontal"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fs-lyrics-col">
+      <div class="fs-lyrics-box" id="fs-lyrics-box" role="log">
+        <p class="lyrics-line" data-time="0">Through the quiet city streets</p>
+        <p class="lyrics-line lyrics-line--active" data-time="12">Midnight echoes in the dark</p>
+        <p class="lyrics-line" data-time="24">Every shadow fades away</p>
+        <p class="lyrics-line" data-time="36">When spot, what we your serve it</p>
+        <p class="lyrics-line" data-time="48">Subtle translucent gray efforts backed</p>
+        <p class="lyrics-line" data-time="60">Beautifully dimmed, subtle translucent gray</p>
+        <p class="lyrics-line" data-time="72">You're warning this, simply trajent</p>
+        <p class="lyrics-line" data-time="84">Midnight Echoes hold, subtle focus glow</p>
+        <p class="lyrics-line" data-time="96">For has to softly warm tracked</p>
+        <p class="lyrics-line" data-time="108">Adding loves and proine</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="fs-seek">
+    <div class="fs-seek__track" id="fs-seek-track" role="slider"
+         aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="fs-seek__buffer" id="fs-seek-buffer"></div>
+      <div class="fs-seek__fill" id="fs-seek-fill"></div>
+      <div class="fs-seek__thumb" id="fs-seek-thumb"></div>
+      <div class="fs-seek__tooltip" id="fs-seek-tooltip">00:00</div>
+    </div>
+    <div class="fs-seek__times">
+      <span id="fs-current" class="tabular-nums">02:14</span>
+      <span id="fs-total" class="tabular-nums">05:42</span>
+    </div>
+  </div>
+
+  <div class="fs-controls">
+    <button type="button" id="fs-shuffle-btn" class="icon-btn fs-shuffle" aria-label="Acak">
+      <i data-lucide="shuffle"></i>
+    </button>
+    <button type="button" id="fs-prev-btn" class="icon-btn" aria-label="Sebelumnya">
+      <i data-lucide="skip-back"></i>
+    </button>
+    <button type="button" id="fs-play-btn" class="fs-main-play" aria-label="Putar">
+      <i data-lucide="pause"></i>
+    </button>
+    <button type="button" id="fs-next-btn" class="icon-btn" aria-label="Berikutnya">
+      <i data-lucide="skip-forward"></i>
+    </button>
+    <button type="button" id="fs-repeat-btn" class="icon-btn fs-repeat" aria-label="Ulangi">
+      <i data-lucide="repeat"></i>
+      <span class="repeat-count" hidden>1</span>
+    </button>
+    <button type="button" id="fs-volume-btn" class="icon-btn desktop-only" aria-label="Volume">
+      <i data-lucide="volume-2"></i>
+    </button>
+    <input id="fs-volume-slider" class="range desktop-only" type="range"
+           min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+    <button type="button" id="fs-lyrics-toggle" class="icon-btn desktop-only" aria-label="Lirik">
+      <i data-lucide="text"></i>
+    </button>
+  </div>
+</div>

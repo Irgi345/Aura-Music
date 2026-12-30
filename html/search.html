@@ -1,0 +1,162 @@
+<!-- html/search.html -->
+<div data-partial="search">
+  <header class="view-header search-header">
+    <h1>Cari</h1>
+    <button type="button" class="icon-btn" aria-label="Filter pencarian">
+      <i data-lucide="sliders-horizontal"></i>
+    </button>
+  </header>
+
+  <div class="search-bar">
+    <i data-lucide="search" aria-hidden="true"></i>
+    <input id="search-input" type="search"
+           placeholder="Cari lagu, artis, atau trek 5+ menit..."
+           autocomplete="off" aria-label="Cari">
+    <button type="button" class="icon-btn" aria-label="Suara">
+      <i data-lucide="mic"></i>
+    </button>
+    <button type="button" class="icon-btn" id="search-clear" aria-label="Bersihkan">
+      <i data-lucide="x"></i>
+    </button>
+  </div>
+
+  <div class="filter-row" data-search-sources>
+    <button type="button" class="pill pill--active-outline">Semua</button>
+    <button type="button" class="pill">Audius</button>
+    <button type="button" class="pill">Archive 5+ Min</button>
+    <button type="button" class="pill">SoundFreely</button>
+  </div>
+
+  <section class="recent-searches">
+    <header class="section-header">
+      <h3>Pencarian Terakhir</h3>
+      <button type="button" class="text-btn muted" id="clear-recent-btn">Hapus Semua</button>
+    </header>
+
+    <div class="recent-list-mobile mobile-only">
+      <div class="recent-row" data-track-id="midnight-echoes">
+        <img class="recent-row__art artwork-img" src="" alt="Midnight Echoes"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="recent-row__meta">
+          <strong class="truncate">Midnight Echoes</strong>
+          <span class="muted truncate">Aura &amp; The Architects</span>
+        </div>
+        <span class="recent-row__dur tabular-nums">05:42</span>
+        <button type="button" class="icon-btn" aria-label="Hapus Midnight Echoes dari riwayat">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="recent-row" data-track-id="nocturne-vol-2">
+        <img class="recent-row__art artwork-img" src="" alt="Nocturne Vol. 2"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="recent-row__meta">
+          <strong class="truncate">Nocturne Vol. 2</strong>
+          <span class="muted truncate">Kiasmos Project</span>
+        </div>
+        <span class="recent-row__dur tabular-nums">06:18</span>
+        <button type="button" class="icon-btn" aria-label="Hapus Nocturne Vol. 2 dari riwayat">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="recent-grid-desktop desktop-only">
+      <article class="recent-card" data-track-id="midnight-echoes">
+        <img class="recent-card__art artwork-img" src="" alt="Midnight Echoes"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="recent-card__body">
+          <strong class="truncate">Midnight Echoes</strong>
+          <p class="muted truncate">Aura &amp; The Architects</p>
+          <span class="muted tabular-nums">05:42</span>
+        </div>
+        <button type="button" class="icon-btn recent-card__remove" aria-label="Hapus Midnight Echoes dari riwayat">
+          <i data-lucide="x"></i>
+        </button>
+      </article>
+
+      <article class="recent-card" data-track-id="nocturne-vol-2">
+        <img class="recent-card__art artwork-img" src="" alt="Nocturne Vol. 2"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="recent-card__body">
+          <strong class="truncate">Nocturne Vol. 2</strong>
+          <p class="muted truncate">Kiasmos Project</p>
+          <span class="muted tabular-nums">06:18</span>
+        </div>
+        <button type="button" class="icon-btn recent-card__remove" aria-label="Hapus Nocturne Vol. 2 dari riwayat">
+          <i data-lucide="x"></i>
+        </button>
+      </article>
+
+      <article class="recent-card" data-track-id="velvet-horizon">
+        <img class="recent-card__art artwork-img" src="" alt="Velvet Horizon"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="recent-card__body">
+          <strong class="truncate">Velvet Horizon</strong>
+          <p class="muted truncate">Sora &amp; Nils</p>
+          <span class="muted tabular-nums">05:15</span>
+        </div>
+        <button type="button" class="icon-btn recent-card__remove" aria-label="Hapus Velvet Horizon dari riwayat">
+          <i data-lucide="x"></i>
+        </button>
+      </article>
+
+      <article class="recent-card" data-track-id="ocean-drifts">
+        <img class="recent-card__art artwork-img" src="" alt="Ocean Drifts"
+             onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+        <div class="recent-card__body">
+          <strong class="truncate">Ocean Drifts</strong>
+          <p class="muted truncate">Deep Wave Collective</p>
+          <span class="muted tabular-nums">07:04</span>
+        </div>
+        <button type="button" class="icon-btn recent-card__remove" aria-label="Hapus Ocean Drifts dari riwayat">
+          <i data-lucide="x"></i>
+        </button>
+      </article>
+    </div>
+  </section>
+
+  <section class="explore-categories">
+    <header class="section-header">
+      <h3>Jelajahi Kategori</h3>
+    </header>
+
+    <div class="category-grid">
+      <button type="button" class="category-card" data-category="ambient-fokus">
+        <span class="category-card__title">Ambient &amp; Fokus</span>
+        <span class="category-card__badge tabular-nums">5+ min</span>
+      </button>
+
+      <button type="button" class="category-card" data-category="long-form">
+        <span class="category-card__title">Long-Form 5+ Min</span>
+        <span class="category-card__badge tabular-nums">5+ min</span>
+      </button>
+
+      <button type="button" class="category-card" data-category="electronic-minimal">
+        <span class="category-card__title">Electronic Minimal</span>
+      </button>
+
+      <button type="button" class="category-card" data-category="instrumental">
+        <span class="category-card__title">Instrumental</span>
+      </button>
+
+      <button type="button" class="category-card" data-category="baru-dirilis">
+        <span class="category-card__title">Baru Dirilis</span>
+      </button>
+
+      <button type="button" class="category-card" data-category="koleksi-klasik">
+        <span class="category-card__title">Koleksi Klasik</span>
+      </button>
+
+      <button type="button" class="category-card" data-category="deep-listening">
+        <span class="category-card__title">Deep Listening</span>
+      </button>
+
+      <button type="button" class="category-card" data-category="lo-fi-architecture">
+        <span class="category-card__title">Lo-Fi Architecture</span>
+      </button>
+    </div>
+  </section>
+
+  <div id="search-results" class="search-results" hidden></div>
+</div>

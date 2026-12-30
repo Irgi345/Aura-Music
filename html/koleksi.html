@@ -1,0 +1,289 @@
+<!-- html/koleksi.html -->
+<div data-partial="koleksi">
+  <header class="view-header koleksi-header">
+    <h1>Koleksi Kamu</h1>
+    <div class="view-header__actions">
+      <button type="button" class="icon-btn" aria-label="Cari di koleksi">
+        <i data-lucide="search"></i>
+      </button>
+      <button type="button" class="btn btn--outline desktop-only">
+        <i data-lucide="plus"></i>
+        <span>Buat Playlist</span>
+      </button>
+      <button type="button" class="btn btn--outline mobile-only">
+        <i data-lucide="plus"></i>
+        <span>Buat</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="filter-row koleksi-tabs">
+    <button type="button" class="pill pill--active-outline">Lagu Disukai</button>
+    <button type="button" class="pill">Playlist Saya</button>
+    <button type="button" class="pill">Baru Diputar</button>
+  </div>
+
+  <section class="summary-card">
+    <div class="heart-box" aria-hidden="true">
+      <i data-lucide="heart"></i>
+    </div>
+    <div class="meta">
+      <h3>Lagu Disukai</h3>
+      <p class="muted tabular-nums">24 lagu tersimpan • Total durasi 02:18:45</p>
+    </div>
+    <button type="button" class="play-fab" aria-label="Putar Lagu Disukai">
+      <i data-lucide="play"></i>
+    </button>
+  </section>
+
+  <header class="section-header track-list-header">
+    <h4>Daftar Lagu Tersimpan</h4>
+    <button type="button" class="text-btn muted" aria-label="Urutkan daftar lagu">
+      <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+      <span>Terbaru</span>
+    </button>
+  </header>
+
+  <div class="track-list-mobile mobile-only">
+    <article class="track-row" data-track-id="midnight-echoes">
+      <span class="track-row__num tabular-nums">01</span>
+      <img class="track-row__art artwork-img" src="" alt="Midnight Echoes"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <div class="track-row__meta">
+        <strong class="truncate">Midnight Echoes</strong>
+        <span class="muted truncate">Aura &amp; The Architects</span>
+        <span class="badge-provider">AUDIUS</span>
+      </div>
+      <span class="track-row__dur tabular-nums">05:42</span>
+      <button type="button" class="icon-btn track-row__like" aria-label="Suka Midnight Echoes">
+        <i data-lucide="heart"></i>
+      </button>
+      <button type="button" class="icon-btn track-row__more" aria-label="Opsi Midnight Echoes">
+        <i data-lucide="more-horizontal"></i>
+      </button>
+    </article>
+
+    <article class="track-row" data-track-id="nocturne-vol-2">
+      <span class="track-row__num tabular-nums">02</span>
+      <img class="track-row__art artwork-img" src="" alt="Nocturne Vol. 2"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <div class="track-row__meta">
+        <strong class="truncate">Nocturne Vol. 2</strong>
+        <span class="muted truncate">Kiasmos Project</span>
+        <span class="badge-provider">ARCHIVE 5+ MIN</span>
+      </div>
+      <span class="track-row__dur tabular-nums">06:18</span>
+      <button type="button" class="icon-btn track-row__like" aria-label="Suka Nocturne Vol. 2">
+        <i data-lucide="heart"></i>
+      </button>
+      <button type="button" class="icon-btn track-row__more" aria-label="Opsi Nocturne Vol. 2">
+        <i data-lucide="more-horizontal"></i>
+      </button>
+    </article>
+
+    <article class="track-row" data-track-id="velvet-horizon">
+      <span class="track-row__num tabular-nums">03</span>
+      <img class="track-row__art artwork-img" src="" alt="Velvet Horizon"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <div class="track-row__meta">
+        <strong class="truncate">Velvet Horizon</strong>
+        <span class="muted truncate">Sora &amp; Nils</span>
+        <span class="badge-provider">SOUNDFREELY</span>
+      </div>
+      <span class="track-row__dur tabular-nums">05:15</span>
+      <button type="button" class="icon-btn track-row__like" aria-label="Suka Velvet Horizon">
+        <i data-lucide="heart"></i>
+      </button>
+      <button type="button" class="icon-btn track-row__more" aria-label="Opsi Velvet Horizon">
+        <i data-lucide="more-horizontal"></i>
+      </button>
+    </article>
+
+    <article class="track-row" data-track-id="ocean-drifts">
+      <span class="track-row__num tabular-nums">04</span>
+      <img class="track-row__art artwork-img" src="" alt="Ocean Drifts"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <div class="track-row__meta">
+        <strong class="truncate">Ocean Drifts</strong>
+        <span class="muted truncate">Deep Wave Collective</span>
+        <span class="badge-provider">AUDIUS</span>
+      </div>
+      <span class="track-row__dur tabular-nums">07:04</span>
+      <button type="button" class="icon-btn track-row__like" aria-label="Suka Ocean Drifts">
+        <i data-lucide="heart"></i>
+      </button>
+      <button type="button" class="icon-btn track-row__more" aria-label="Opsi Ocean Drifts">
+        <i data-lucide="more-horizontal"></i>
+      </button>
+    </article>
+
+    <article class="track-row" data-track-id="luminous-night">
+      <span class="track-row__num tabular-nums">05</span>
+      <img class="track-row__art artwork-img" src="" alt="Luminous Night"
+           onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+      <div class="track-row__meta">
+        <strong class="truncate">Luminous Night</strong>
+        <span class="muted truncate">Olafur Arnalds</span>
+        <span class="badge-provider">ARCHIVE 5+ MIN</span>
+      </div>
+      <span class="track-row__dur tabular-nums">05:32</span>
+      <button type="button" class="icon-btn track-row__like" aria-label="Suka Luminous Night">
+        <i data-lucide="heart"></i>
+      </button>
+      <button type="button" class="icon-btn track-row__more" aria-label="Opsi Luminous Night">
+        <i data-lucide="more-horizontal"></i>
+      </button>
+    </article>
+  </div>
+
+  <div class="track-table-wrap desktop-only">
+    <table class="track-table">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">JUDUL &amp; ARTIS</th>
+          <th scope="col">ALBUM</th>
+          <th scope="col">SUMBER</th>
+          <th scope="col">DURASI</th>
+          <th scope="col"><span class="sr-only">Aksi</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-track-id="midnight-echoes">
+          <td class="tabular-nums">01</td>
+          <td>
+            <div class="table-track">
+              <img class="table-track__art artwork-img" src="" alt="Midnight Echoes"
+                   onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+              <div>
+                <strong class="truncate">Midnight Echoes</strong>
+                <span class="muted truncate">Aura &amp; The Architects</span>
+              </div>
+            </div>
+          </td>
+          <td class="muted">Architects of Sound Vol. 1</td>
+          <td><span class="badge-provider">AUDIUS</span></td>
+          <td class="tabular-nums">05:42</td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="icon-btn" aria-label="Suka Midnight Echoes">
+                <i data-lucide="heart"></i>
+              </button>
+              <button type="button" class="icon-btn" aria-label="Opsi Midnight Echoes">
+                <i data-lucide="more-horizontal"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr data-track-id="nocturne-vol-2">
+          <td class="tabular-nums">02</td>
+          <td>
+            <div class="table-track">
+              <img class="table-track__art artwork-img" src="" alt="Nocturne Vol. 2"
+                   onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+              <div>
+                <strong class="truncate">Nocturne Vol. 2</strong>
+                <span class="muted truncate">Kiasmos Project</span>
+              </div>
+            </div>
+          </td>
+          <td class="muted">Nocturnes &amp; Shadows</td>
+          <td><span class="badge-provider">ARCHIVE 5+ MIN</span></td>
+          <td class="tabular-nums">06:18</td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="icon-btn" aria-label="Suka Nocturne Vol. 2">
+                <i data-lucide="heart"></i>
+              </button>
+              <button type="button" class="icon-btn" aria-label="Opsi Nocturne Vol. 2">
+                <i data-lucide="more-horizontal"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr data-track-id="velvet-horizon">
+          <td class="tabular-nums">03</td>
+          <td>
+            <div class="table-track">
+              <img class="table-track__art artwork-img" src="" alt="Velvet Horizon"
+                   onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+              <div>
+                <strong class="truncate">Velvet Horizon</strong>
+                <span class="muted truncate">Sora &amp; Nils</span>
+              </div>
+            </div>
+          </td>
+          <td class="muted">Horizon Lines</td>
+          <td><span class="badge-provider">SOUNDFREELY</span></td>
+          <td class="tabular-nums">05:15</td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="icon-btn" aria-label="Suka Velvet Horizon">
+                <i data-lucide="heart"></i>
+              </button>
+              <button type="button" class="icon-btn" aria-label="Opsi Velvet Horizon">
+                <i data-lucide="more-horizontal"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr data-track-id="ocean-drifts">
+          <td class="tabular-nums">04</td>
+          <td>
+            <div class="table-track">
+              <img class="table-track__art artwork-img" src="" alt="Ocean Drifts"
+                   onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+              <div>
+                <strong class="truncate">Ocean Drifts</strong>
+                <span class="muted truncate">Deep Wave Collective</span>
+              </div>
+            </div>
+          </td>
+          <td class="muted">Submerged Echoes</td>
+          <td><span class="badge-provider">AUDIUS</span></td>
+          <td class="tabular-nums">07:04</td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="icon-btn" aria-label="Suka Ocean Drifts">
+                <i data-lucide="heart"></i>
+              </button>
+              <button type="button" class="icon-btn" aria-label="Opsi Ocean Drifts">
+                <i data-lucide="more-horizontal"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr data-track-id="luminous-night">
+          <td class="tabular-nums">05</td>
+          <td>
+            <div class="table-track">
+              <img class="table-track__art artwork-img" src="" alt="Luminous Night"
+                   onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+              <div>
+                <strong class="truncate">Luminous Night</strong>
+                <span class="muted truncate">Olafur Arnalds</span>
+              </div>
+            </div>
+          </td>
+          <td class="muted">Luminous Works</td>
+          <td><span class="badge-provider">ARCHIVE 5+ MIN</span></td>
+          <td class="tabular-nums">05:32</td>
+          <td>
+            <div class="table-actions">
+              <button type="button" class="icon-btn" aria-label="Suka Luminous Night">
+                <i data-lucide="heart"></i>
+              </button>
+              <button type="button" class="icon-btn" aria-label="Opsi Luminous Night">
+                <i data-lucide="more-horizontal"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

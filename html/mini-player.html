@@ -1,0 +1,20 @@
+<!-- html/mini-player.html -->
+<div class="mini-player" id="mini-player" data-partial="mini-player">
+  <div class="mini-player__progress">
+    <span id="mini-progress-fill"></span>
+  </div>
+  <img id="mini-artwork" class="mini-player__art artwork-img" src="" alt="Midnight Echoes"
+       onerror="this.onerror=null;this.src=window.__AURA_FALLBACK_ART__||''">
+  <div class="mini-player__meta">
+    <span id="mini-title" class="mini-player__title truncate">Midnight Echoes</span>
+    <span id="mini-artist" class="mini-player__artist truncate">Aura &amp; The Architects</span>
+  </div>
+  <div class="mini-player__actions">
+    <button type="button" id="mini-like-btn" class="icon-btn" aria-label="Suka">
+      <i data-lucide="heart"></i>
+    </button>
+    <button type="button" id="mini-play-btn" class="icon-btn" aria-label="Putar">
+      <i data-lucide="pause"></i>
+    </button>
+  </div>
+</div>

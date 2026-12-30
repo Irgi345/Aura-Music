@@ -1,0 +1,17 @@
+<!-- html/queue-drawer.html -->
+<aside class="queue-drawer" id="queue-drawer" data-partial="queue-drawer" aria-label="Antrean">
+  <header class="queue-drawer__header">
+    <h3>Up Next</h3>
+    <button type="button" class="icon-btn" id="queue-close" aria-label="Tutup">
+      <i data-lucide="x"></i>
+    </button>
+  </header>
+
+  <label class="queue-autoplay">
+    <span>Autoplay Lagu Serupa</span>
+    <input type="checkbox" id="queue-autoplay-toggle" checked hidden>
+    <span class="toggle__track" aria-hidden="true"></span>
+  </label>
+
+  <ul class="queue-list" id="queue-list"></ul>
+</aside>
